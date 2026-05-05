@@ -56,7 +56,7 @@
 
   /* ── API Key Banner ─────────────────────────────────────────── */
   function checkApiKey() {
-    if (typeof window.CLAUDE_API_KEY !== 'undefined' && window.CLAUDE_API_KEY) return;
+    if (typeof window.CLAUDE_API_KEY !== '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' && window.CLAUDE_API_KEY) return;
     const banner = document.createElement('div');
     banner.id = 'api-key-banner';
     banner.innerHTML = `
