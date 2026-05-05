@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connections — Scarlet Thread</title>
+  <link rel="stylesheet" href="shared/style.css">
+  <style>
+    .page-header {
+      background: linear-gradient(180deg, rgba(192,57,43,.12) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+    }
+    .page-header p { color: var(--text-2); font-style: italic; max-width: 560px; margin: .5rem auto 0; }
+    .stats-mini {
+      display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; margin-top: 1.5rem;
+    }
+    .stats-mini span {
+      font-family: var(--font-ui); font-size: .85rem; color: var(--text-2);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: .3rem .85rem; border-radius: 999px;
+    }
+    .stats-mini strong { color: var(--gold); }
+
+    .connections-main {
+      max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+    }
+    .toolbar {
+      display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem;
+    }
+    .toolbar .search-wrap { flex: 1; min-width: 200px; }
+
+    .filter-chips { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .filter-chip {
+      padding: .3rem .85rem; border-radius: 999px; font-family: var(--font-ui);
+      font-size: .78rem; font-weight: 500; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-2); cursor: pointer;
+      transition: all 200ms;
+    }
+    .filter-chip:hover { border-color: var(--gold-dim); color: var(--gold); }
+    .filter-chip.active { background: rgba(212,168,67,.15); color: var(--gold); border-color: var(--gold-dim); }
+
+    /* ── Cards ── */
+    .conn-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 200ms;
+      position: relative;
+      overflow: hidden;
+    }
+    .conn-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+    .conn-card.type::before    { background: var(--teal); }
+    .conn-card.covenant::before { background: var(--gold); }
+    .conn-card.theme::before   { background: var(--purple); }
+    .conn-card:hover {
+      border-color: var(--border2);
+      box-shadow: var(--shadow);
+      transform: translateY(-2px);
+    }
+    .conn-card-header {
+      display: flex; align-items: flex-start; gap: .75rem; margin-bottom: .75rem;
+    }
+    .conn-icon { font-size: 1.6rem; line-height: 1; flex-shrink: 0; }
+    .conn-card h4 { color: var(--gold-light); margin-bottom: .25rem; font-size: 1rem; }
+    .conn-card .refs {
+      font-family: var(--font-ui); font-size: .78rem; color: var(--text-3); margin-bottom: .65rem;
+    }
+    .conn-card p {
+      font-size: .88rem; color: var(--text-2); line-height: 1.6;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* ── Modal overrides ── */
+    .modal-type-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-family: var(--font-ui); font-size: .75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .08em;
+      padding: .25rem .7rem; border-radius: 999px;
+    }
+    .modal-refs {
+      display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0;
+    }
+    .modal-ref-box {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .5rem .85rem;
+      font-family: var(--font-ui); font-size: .82rem;
+    }
+    .modal-ref-box span { display: block; font-size: .7rem; color: var(--text-3); margin-bottom: .1rem; text-transform: uppercase; letter-spacing: .06em; }
+    .modal-ref-box strong { color: var(--gold); }
+    .modal-body section { margin-bottom: 1.25rem; }
+    .modal-body section:last-child { margin-bottom: 0; }
+    .modal-body section p { color: var(--text-2); font-size: .93rem; line-height: 1.75; }
+  </style>
+</head>
+<body class="page-body">
+  <script src="shared/data.js"></script>
+  <script src="shared/nav.js"></script>
+
+  <div class="page-header">
+    <h1>Connections</h1>
+    <p>Prophecies, types, covenants, and thematic threads — the architecture of the Bible's unity.</p>
+    <div class="stats-mini">
+      <span><strong>30</strong> Prophecies</span>
+      <span><strong>15</strong> Types &amp; Shadows</span>
+      <span><strong>6</strong> Covenants</span>
+      <span><strong>10</strong> Thematic Threads</span>
+    </div>
+  </div>
+
+  <div class="connections-main">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="conn-search" placeholder="Search by title, reference, or keyword…" autocomplete="off">
+        <button class="search-clear" id="conn-search-clear" title="Clear">✕</button>
+      </div>
+      <div class="filter-chips">
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="prophecy">Prophecy</button>
+        <button class="filter-chip" data-filter="type">Types &amp; Shadows</button>
+        <button class="filter-chip" data-filter="covenant">Covenants</button>
+        <button class="filter-chip" data-filter="theme">Themes</button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" id="conn-tabs">
+      <button class="tab-btn active" data-tab="prophecies">Prophecies <span id="prop-count" class="text-muted" style="font-weight:400"></span></button>
+      <button class="tab-btn" data-tab="types">Types &amp; Covenants <span id="type-count" class="text-muted" style="font-weight:400"></span></button>
+      <button class="tab-btn" data-tab="themes">Thematic Threads <span id="theme-count" class="text-muted" style="font-weight:400"></span></button>
+    </div>
+
+    <!-- Prophecies Tab -->
+    <div class="tab-panel active" id="tab-prophecies">
+      <div class="grid grid-2" id="prophecies-grid"></div>
+      <div class="empty-state hidden" id="prophecies-empty">
+        <p>No prophecies match your search.</p>
+      </div>
+    </div>
+
+    <!-- Types & Covenants Tab -->
+    <div class="tab-panel" id="tab-types">
+      <div class="grid grid-2" id="types-grid"></div>
+      <div class="empty-state hidden" id="types-empty">
+        <p>No items match your search.</p>
+      </div>
+    </div>
+
+    <!-- Themes Tab -->
+    <div class="tab-panel" id="tab-themes">
+      <div class="grid grid-2" id="themes-grid"></div>
+      <div class="empty-state hidden" id="themes-empty">
+        <p>No themes match your search.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="conn-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="modal-badge" class="modal-type-badge" style="margin-bottom:.5rem"></div>
+          <h3 id="modal-title"></h3>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-refs" id="modal-refs"></div>
+        <section>
+          <div class="section-label">Description</div>
+          <p id="modal-description"></p>
+        </section>
+        <section id="modal-significance-section">
+          <div class="section-label">Significance</div>
+          <p id="modal-significance"></p>
+        </section>
+        <section id="modal-fulfillment-section" class="hidden">
+          <div class="section-label">Fulfilment</div>
+          <p id="modal-fulfillment"></p>
+        </section>
+        <section id="modal-text-section" class="hidden">
+          <div class="section-label">Passage</div>
+          <blockquote id="modal-text" style="border-left:3px solid var(--gold-dim); padding-left:1rem; color:var(--text-2); font-style:italic;"></blockquote>
+        </section>
+
+        <!-- AI Ask -->
+        <div class="ai-ask-box">
+          <h5>&#129302; Ask about this entry</h5>
+          <textarea id="modal-ai-q" placeholder="e.g. How does this connect to the New Testament? What did the original audience understand?" rows="2"></textarea>
+          <div class="ai-ask-actions">
+            <button class="btn btn-primary" id="modal-ai-btn" style="font-size:.82rem; padding:.4rem .9rem;">Ask Claude</button>
+            <span id="modal-ai-spinner" class="hidden"><span class="spinner"></span></span>
+          </div>
+          <div class="ai-ask-response" id="modal-ai-response"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeTab = 'prophecies';
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let currentEntry = null;
+
+    /* ── Render helpers ── */
+    function categoryColor(cat) {
+      return cat === 'type' ? 'teal' : cat === 'covenant' ? 'gold' : 'purple';
+    }
+
+    function propCard(p) {
+      return `<div class="conn-card prophecy" data-id="${p.id}" data-type="prophecy">
+        <div class="conn-card-header">
+          <div class="conn-icon">📜</div>
+          <div>
+            <h4>${p.title}</h4>
+            <div class="refs">
+              <span class="tag tag-scarlet" style="margin-right:.4rem">${p.reference}</span>
+              <span class="tag tag-grey">${p.category}</span>
+            </div>
+          </div>
+        </div>
+        <p>${p.description}</p>
+      </div>`;
+    }
+
+    function connCard(c) {
+      const color = categoryColor(c.category);
+      return `<div class="conn-card ${c.category}" data-id="${c.id}" data-type="connection">
+        <div class="conn-card-header">
+          <div class="conn-icon">${c.icon || '🔗'}</div>
+          <div>
+            <h4>${c.title}</h4>
+            <div class="refs">
+              <span class="tag tag-${color}">${c.category === 'type' ? 'Type / Shadow' : c.category === 'covenant' ? 'Covenant' : 'Theme'}</span>
+            </div>
+          </div>
+        </div>
+        <p>${c.description}</p>
+      </div>`;
+    }
+
+    function matches(item, q) {
+      if (!q) return true;
+      const s = q.toLowerCase();
+      const hay = [
+        item.title, item.description, item.reference,
+        item.otReference, item.ntReference,
+        item.fulfillment, item.category, item.text
+      ].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(s);
+    }
+
+    function render() {
+      const q = searchQuery.toLowerCase();
+
+      // Prophecies
+      const prophecyFilter = (activeFilter === 'all' || activeFilter === 'prophecy');
+      const filteredProps = prophecyFilter
+        ? PROPHECIES.filter(p => matches(p, q))
+        : [];
+
+      const pGrid = document.getElementById('prophecies-grid');
+      pGrid.innerHTML = filteredProps.map(propCard).join('');
+      document.getElementById('prophecies-empty').classList.toggle('hidden', filteredProps.length > 0);
+      document.getElementById('prop-count').textContent = filteredProps.length ? `(${filteredProps.length})` : '';
+
+      // Types & Covenants
+      const tcFilter = (activeFilter === 'all' || activeFilter === 'type' || activeFilter === 'covenant');
+      const filteredTC = tcFilter
+        ? CONNECTIONS.filter(c => c.category !== 'theme' && matches(c, q))
+        : [];
+      const tcGrid = document.getElementById('types-grid');
+      tcGrid.innerHTML = filteredTC.map(connCard).join('');
+      document.getElementById('types-empty').classList.toggle('hidden', filteredTC.length > 0);
+      document.getElementById('type-count').textContent = filteredTC.length ? `(${filteredTC.length})` : '';
+
+      // Themes
+      const themeFilter = (activeFilter === 'all' || activeFilter === 'theme');
+      const filteredThemes = themeFilter
+        ? CONNECTIONS.filter(c => c.category === 'theme' && matches(c, q))
+        : [];
+      const thGrid = document.getElementById('themes-grid');
+      thGrid.innerHTML = filteredThemes.map(connCard).join('');
+      document.getElementById('themes-empty').classList.toggle('hidden', filteredThemes.length > 0);
+      document.getElementById('theme-count').textContent = filteredThemes.length ? `(${filteredThemes.length})` : '';
+
+      attachCardListeners();
+    }
+
+    function attachCardListeners() {
+      document.querySelectorAll('.conn-card').forEach(card => {
+        card.addEventListener('click', () => openModal(card.dataset.id, card.dataset.type));
+      });
+    }
+
+    /* ── Modal ── */
+    function openModal(id, type) {
+      let entry;
+      if (type === 'prophecy') {
+        entry = PROPHECIES.find(p => p.id == id);
+        if (!entry) return;
+        currentEntry = { ...entry, _type: 'prophecy' };
+        openProphecy(entry);
+      } else {
+        entry = CONNECTIONS.find(c => c.id == id);
+        if (!entry) return;
+        currentEntry = { ...entry, _type: 'connection' };
+        openConnection(entry);
+      }
+      document.getElementById('conn-modal').classList.add('open');
+      document.getElementById('modal-ai-q').value = '';
+      document.getElementById('modal-ai-response').textContent = '';
+      document.getElementById('modal-ai-response').classList.remove('visible');
+    }
+
+    function openProphecy(p) {
+      const badge = document.getElementById('modal-badge');
+      badge.textContent = 'Messianic Prophecy';
+      badge.style.background = 'rgba(192,57,43,.15)';
+      badge.style.color = 'var(--scarlet2)';
+      document.getElementById('modal-title').textContent = p.title;
+      document.getElementById('modal-refs').innerHTML = `
+        <div class="modal-ref-box"><span>Prophecy</span><strong>${p.reference}</strong></div>
+        <div class="modal-ref-box"><span>Fulfilment</span><strong>${p.fulfillmentReference}</strong></div>
+        <div class="modal-ref-box"><span>Category</span><strong>${p.category}</strong></div>
+      `;
+      document.getElementById('modal-description').textContent = p.description;
+      document.getElementById('modal-significance-section').classList.add('hidden');
+      document.getElementById('modal-fulfillment-section').classList.remove('hidden');
+      document.getElementById('modal-fulfillment').textContent = p.fulfillment;
+      document.getElementById('modal-text-section').classList.remove('hidden');
+      document.getElementById('modal-text').textContent = `"${p.text}"`;
+    }
+
+    function openConnection(c) {
+      const colorMap = { type: ['rgba(57,208,196,.15)', 'var(--teal)', 'Type / Shadow'],
+                         covenant: ['rgba(212,168,67,.15)', 'var(--gold)', 'Covenant'],
+                         theme: ['rgba(191,145,243,.12)', 'var(--purple)', 'Thematic Thread'] };
+      const [bg, col, label] = colorMap[c.category] || colorMap.theme;
+      const badge = document.getElementById('modal-badge');
+      badge.textContent = label;
+      badge.style.background = bg; badge.style.color = col;
+      document.getElementById('modal-title').textContent = c.title;
+      document.getElementById('modal-refs').innerHTML = `
+        <div class="modal-ref-box"><span>Old Testament</span><strong>${c.otReference}</strong></div>
+        <div class="modal-ref-box"><span>New Testament</span><strong>${c.ntReference}</strong></div>
+      `;
+      document.getElementById('modal-description').textContent = c.description;
+      document.getElementById('modal-significance-section').classList.remove('hidden');
+      document.getElementById('modal-significance').textContent = c.significance;
+      document.getElementById('modal-fulfillment-section').classList.add('hidden');
+      document.getElementById('modal-text-section').classList.add('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('conn-modal').classList.remove('open');
+    }
+
+    /* ── AI Ask ── */
+    document.getElementById('modal-ai-btn').addEventListener('click', async () => {
+      const q = document.getElementById('modal-ai-q').value.trim();
+      if (!q) return;
+      const btn = document.getElementById('modal-ai-btn');
+      const spinner = document.getElementById('modal-ai-spinner');
+      const resp = document.getElementById('modal-ai-response');
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      resp.classList.remove('visible');
+      try {
+        const context = currentEntry
+          ? `Entry: "${currentEntry.title}". ${currentEntry.description || ''} ${currentEntry.otReference || currentEntry.reference || ''}`
+          : '';
+        const answer = await callClaude(
+          [{ role: 'user', content: `Context: ${context}\n\nQuestion: ${q}` }],
+          'You are a knowledgeable biblical scholar. Answer questions about biblical prophecy, typology, covenants, and thematic connections clearly and concisely. Keep answers to 2-4 paragraphs.',
+          1200
+        );
+        resp.textContent = answer;
+        resp.classList.add('visible');
+      } catch (e) {
+        resp.textContent = `Error: ${e.message}`;
+        resp.classList.add('visible');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+      }
+    });
+
+    /* ── Event Listeners ── */
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('conn-modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('conn-modal')) closeModal();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        document.getElementById(`tab-${activeTab}`).classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('conn-search').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById('conn-search-clear').addEventListener('click', () => {
+      document.getElementById('conn-search').value = '';
+      searchQuery = '';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

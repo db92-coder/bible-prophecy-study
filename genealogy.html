@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Genealogy Tree — Scarlet Thread</title>
+  <link rel="stylesheet" href="shared/style.css">
+  <style>
+    body { overflow: hidden; }
+
+    .tree-toolbar {
+      position: fixed; top: var(--nav-h); left: 0; right: 0;
+      background: rgba(13,17,23,.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: .75rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+      z-index: 100;
+    }
+    .tree-toolbar h2 { font-size: 1.1rem; color: var(--gold-light); margin-right: auto; }
+    .line-toggle {
+      display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+    }
+    .line-toggle button {
+      padding: .4rem 1rem; background: none; border: none;
+      font-family: var(--font-ui); font-size: .82rem; font-weight: 500; color: var(--text-2);
+      transition: all 180ms; cursor: pointer;
+    }
+    .line-toggle button.active { background: var(--gold); color: #0d1117; }
+    .zoom-controls { display: flex; gap: .35rem; }
+    .zoom-controls button {
+      width: 32px; height: 32px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-2); font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 180ms; cursor: pointer;
+    }
+    .zoom-controls button:hover { background: var(--surface2); color: var(--text); }
+
+    /* ── Canvas Area ── */
+    #tree-svg-wrap {
+      position: fixed;
+      top: calc(var(--nav-h) + 54px);
+      left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    #tree-svg { width: 100%; height: 100%; cursor: grab; }
+    #tree-svg:active { cursor: grabbing; }
+
+    /* ── Legend ── */
+    .legend {
+      position: fixed; bottom: 1.5rem; left: 1.5rem;
+      background: rgba(22,27,34,.9); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem; z-index: 50;
+    }
+    .legend-title { font-family: var(--font-ui); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); margin-bottom: .6rem; }
+    .legend-item { display: flex; align-items: center; gap: .5rem; margin-bottom: .35rem; font-family: var(--font-ui); font-size: .78rem; color: var(--text-2); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Detail Panel ── */
+    #detail-panel {
+      position: fixed; right: 0; top: calc(var(--nav-h) + 54px); bottom: 0;
+      width: 340px; background: var(--surface);
+      border-left: 1px solid var(--border);
+      overflow-y: auto; padding: 1.5rem;
+      transform: translateX(100%);
+      transition: transform 280ms ease;
+      z-index: 80;
+    }
+    #detail-panel.open { transform: translateX(0); }
+    #detail-close {
+      position: absolute; top: 1rem; right: 1rem;
+      background: none; border: none; color: var(--text-2); font-size: 1.3rem; cursor: pointer;
+    }
+    #detail-close:hover { color: var(--text); }
+    .detail-name { font-size: 1.4rem; color: var(--gold-light); margin-bottom: .2rem; }
+    .detail-meaning { font-family: var(--font-ui); font-size: .82rem; color: var(--text-3); font-style: italic; margin-bottom: .5rem; }
+    .detail-dates { font-family: var(--font-ui); font-size: .8rem; color: var(--text-2); margin-bottom: 1rem; }
+    .detail-scripture { margin-bottom: 1rem; }
+    .detail-bio { font-size: .9rem; color: var(--text-2); line-height: 1.75; }
+
+    /* Loading overlay */
+    #tree-loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:1rem; color:var(--text-2); font-family:var(--font-ui); font-style:italic; }
+  </style>
+</head>
+<body class="page-body">
+  <script src="shared/data.js"></script>
+  <script src="shared/nav.js"></script>
+
+  <!-- Toolbar -->
+  <div class="tree-toolbar">
+    <h2>Genealogy Tree</h2>
+    <div class="line-toggle">
+      <button id="btn-joseph" class="active" onclick="switchLine('joseph')">Joseph's Line (Legal)</button>
+      <button id="btn-mary" onclick="switchLine('mary')">Mary's Line (Biological)</button>
+    </div>
+    <div class="zoom-controls">
+      <button id="btn-zoom-in" title="Zoom in">+</button>
+      <button id="btn-zoom-out" title="Zoom out">−</button>
+      <button id="btn-zoom-reset" title="Reset view">⌖</button>
+    </div>
+  </div>
+
+  <!-- SVG Wrapper -->
+  <div id="tree-svg-wrap">
+    <div id="tree-loading"><span class="spinner" style="width:32px;height:32px;border-width:3px;"></span><p>Building the tree…</p></div>
+    <svg id="tree-svg"><g id="tree-g"></g></svg>
+  </div>
+
+  <!-- Detail Panel -->
+  <div id="detail-panel">
+    <button id="detail-close" aria-label="Close">&times;</button>
+    <h2 class="detail-name" id="d-name"></h2>
+    <p class="detail-meaning" id="d-meaning"></p>
+    <p class="detail-dates" id="d-dates"></p>
+    <div class="detail-scripture">
+      <div class="section-label">Key Scripture</div>
+      <span class="scripture-ref" id="d-scripture"></span>
+    </div>
+    <div class="divider"></div>
+    <div class="section-label">Role &amp; Significance</div>
+    <p class="detail-bio" id="d-bio"></p>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-title">Legend</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#d4a843"></div> Patriarch</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#dc143c"></div> King</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#39d0c4"></div> Prophet</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#bf91f3"></div> Woman</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4a7aaa"></div> Ancestor</div>
+    <div class="legend-item"><div class="legend-dot" style="background:white; box-shadow:0 0 6px white"></div> Jesus</div>
+    <div class="legend-item"><div style="width:24px;height:2px;background:var(--scarlet);border-radius:1px"></div> Messianic Line</div>
+  </div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script>
+    /* ── Build flat array → hierarchy ── */
+    function buildChain(arr) {
+      if (!arr.length) return null;
+      const root = { ...arr[0], children: [] };
+      let current = root;
+      for (let i = 1; i < arr.length; i++) {
+        const node = { ...arr[i], children: [] };
+        current.children = [node];
+        current = node;
+      }
+      return root;
+    }
+
+    function buildTree(line) {
+      const pre = GENEALOGY_DATA.predavidAncestry;
+      const post = line === 'joseph' ? GENEALOGY_DATA.josephLine : GENEALOGY_DATA.maryLine;
+      return buildChain([...pre, ...post]);
+    }
+
+    /* ── Node Colours ── */
+    const NODE_COLORS = {
+      patriarch: '#d4a843',
+      king:      '#dc143c',
+      prophet:   '#39d0c4',
+      woman:     '#bf91f3',
+      ancestor:  '#4a7aaa',
+      jesus:     '#ffffff',
+    };
+
+    /* ── D3 Setup ── */
+    const svg = d3.select('#tree-svg');
+    const g = d3.select('#tree-g');
+    let currentLine = 'joseph';
+    let transform = d3.zoomIdentity;
+
+    const zoom = d3.zoom()
+      .scaleExtent([0.05, 3])
+      .on('zoom', e => {
+        transform = e.transform;
+        g.attr('transform', e.transform);
+      });
+    svg.call(zoom);
+
+    const NODE_W = 140, NODE_H = 48, V_GAP = 70;
+
+    function draw(line) {
+      g.selectAll('*').remove();
+      const root = buildTree(line);
+      if (!root) return;
+
+      const hierarchy = d3.hierarchy(root);
+      const nodes = hierarchy.descendants();
+      const links = hierarchy.links();
+
+      // Layout: single vertical chain
+      nodes.forEach((n, i) => {
+        n.x = 0;
+        n.y = i * V_GAP;
+      });
+
+      const totalH = nodes.length * V_GAP + NODE_H;
+      const svgEl = document.getElementById('tree-svg');
+      const svgW = svgEl.clientWidth || 800;
+
+      // Draw links
+      g.selectAll('path.link')
+        .data(links)
+        .join('path')
+        .attr('class', 'link')
+        .attr('d', d => {
+          const sx = d.source.x + NODE_W / 2, sy = d.source.y + NODE_H;
+          const tx = d.target.x + NODE_W / 2, ty = d.target.y;
+          const midY = (sy + ty) / 2;
+          return `M${sx},${sy} C${sx},${midY} ${tx},${midY} ${tx},${ty}`;
+        })
+        .attr('fill', 'none')
+        .attr('stroke', '#c0392b')
+        .attr('stroke-width', 2)
+        .attr('stroke-opacity', 0.6)
+        .attr('stroke-dasharray', d => d.target.data.type === 'jesus' ? '0' : '0')
+        .style('filter', 'url(#scarlet-glow)');
+
+      // Glow filter for scarlet thread
+      const defs = g.append('defs');
+      const filter = defs.append('filter').attr('id', 'scarlet-glow');
+      filter.append('feGaussianBlur').attr('stdDeviation', '3').attr('result', 'coloredBlur');
+      const feMerge = filter.append('feMerge');
+      feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+      feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+      const jesusFilter = defs.append('filter').attr('id', 'jesus-glow');
+      const jBlur = jesusFilter.append('feGaussianBlur').attr('stdDeviation', '6').attr('result', 'coloredBlur');
+      const jMerge = jesusFilter.append('feMerge');
+      jMerge.append('feMergeNode').attr('in', 'coloredBlur');
+      jMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+      // Node groups
+      const nodeGroups = g.selectAll('g.node')
+        .data(nodes)
+        .join('g')
+        .attr('class', 'node')
+        .attr('transform', d => `translate(${d.x}, ${d.y})`)
+        .style('cursor', 'pointer')
+        .on('click', (event, d) => showDetail(d.data));
+
+      // Node rects
+      nodeGroups.append('rect')
+        .attr('width', NODE_W)
+        .attr('height', NODE_H)
+        .attr('rx', 8)
+        .attr('fill', d => NODE_COLORS[d.data.type] || '#4a7aaa')
+        .attr('fill-opacity', d => d.data.type === 'jesus' ? 1 : 0.18)
+        .attr('stroke', d => NODE_COLORS[d.data.type] || '#4a7aaa')
+        .attr('stroke-width', d => d.data.type === 'jesus' ? 2.5 : 1.5)
+        .style('filter', d => d.data.type === 'jesus' ? 'url(#jesus-glow)' : 'none');
+
+      // Name text
+      nodeGroups.append('text')
+        .attr('x', NODE_W / 2)
+        .attr('y', NODE_H / 2 - 4)
+        .attr('text-anchor', 'middle')
+        .attr('dominant-baseline', 'middle')
+        .attr('fill', d => d.data.type === 'jesus' ? '#0d1117' : (NODE_COLORS[d.data.type] || '#4a7aaa'))
+        .attr('font-family', 'Cinzel, serif')
+        .attr('font-size', d => d.data.name.length > 12 ? '10px' : '11px')
+        .attr('font-weight', d => d.data.type === 'jesus' ? '700' : '600')
+        .text(d => d.data.name);
+
+      // Date text
+      nodeGroups.append('text')
+        .attr('x', NODE_W / 2)
+        .attr('y', NODE_H / 2 + 11)
+        .attr('text-anchor', 'middle')
+        .attr('fill', d => d.data.type === 'jesus' ? 'rgba(13,17,23,.7)' : '#6e7681')
+        .attr('font-family', 'Inter, sans-serif')
+        .attr('font-size', '8px')
+        .text(d => d.data.dates || '');
+
+      // Initial centering
+      const initialX = svgW / 2 - NODE_W / 2;
+      nodes.forEach(n => { n.x += initialX; });
+      nodeGroups.attr('transform', d => `translate(${d.x}, ${d.y})`);
+      g.selectAll('path.link').attr('d', d => {
+        const sx = d.source.x + NODE_W / 2, sy = d.source.y + NODE_H;
+        const tx = d.target.x + NODE_W / 2, ty = d.target.y;
+        const midY = (sy + ty) / 2;
+        return `M${sx},${sy} C${sx},${midY} ${tx},${midY} ${tx},${ty}`;
+      });
+
+      document.getElementById('tree-loading').style.display = 'none';
+
+      // Auto-center view
+      const svgH = svgEl.clientHeight || 600;
+      const initScale = Math.min(1, svgH / (totalH + 40));
+      const initTx = 0;
+      const initTy = 20;
+      svg.call(zoom.transform, d3.zoomIdentity.translate(initTx, initTy).scale(initScale));
+    }
+
+    function switchLine(line) {
+      currentLine = line;
+      document.getElementById('btn-joseph').classList.toggle('active', line === 'joseph');
+      document.getElementById('btn-mary').classList.toggle('active', line === 'mary');
+      closeDetail();
+      draw(line);
+    }
+
+    /* ── Detail Panel ── */
+    function showDetail(d) {
+      document.getElementById('d-name').textContent = d.name;
+      document.getElementById('d-meaning').textContent = d.meaning ? `"${d.meaning}"` : '';
+      document.getElementById('d-dates').textContent = d.dates || '';
+      document.getElementById('d-scripture').textContent = d.keyScripture || '';
+      document.getElementById('d-bio').textContent = d.bio || '';
+      document.getElementById('detail-panel').classList.add('open');
+    }
+    function closeDetail() {
+      document.getElementById('detail-panel').classList.remove('open');
+    }
+    document.getElementById('detail-close').addEventListener('click', closeDetail);
+
+    /* ── Zoom Controls ── */
+    document.getElementById('btn-zoom-in').addEventListener('click', () => svg.transition().call(zoom.scaleBy, 1.4));
+    document.getElementById('btn-zoom-out').addEventListener('click', () => svg.transition().call(zoom.scaleBy, 0.7));
+    document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+      const svgEl = document.getElementById('tree-svg');
+      const svgH = svgEl.clientHeight || 600;
+      const nodes = GENEALOGY_DATA.predavidAncestry.length +
+        (currentLine === 'joseph' ? GENEALOGY_DATA.josephLine.length : GENEALOGY_DATA.maryLine.length);
+      const totalH = nodes * V_GAP + NODE_H;
+      const initScale = Math.min(1, svgH / (totalH + 40));
+      svg.transition().call(zoom.transform, d3.zoomIdentity.translate(0, 20).scale(initScale));
+    });
+
+    // Initial draw
+    draw('joseph');
+  </script>
+</body>
+</html>

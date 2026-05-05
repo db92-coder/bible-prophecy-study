@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scripture Explorer — Scarlet Thread</title>
+  <link rel="stylesheet" href="shared/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    .explorer-header {
+      background: linear-gradient(180deg, rgba(57,208,196,.08) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+    }
+    .explorer-header p { color: var(--text-2); font-style: italic; max-width: 480px; margin: .5rem auto 1.5rem; }
+
+    .pills-row { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+
+    /* ── Results Layout ── */
+    .results-wrap {
+      max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem 4rem;
+    }
+    .results-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) { .results-grid { grid-template-columns: 1fr; } }
+
+    .result-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem;
+    }
+    .result-panel h3 { color: var(--gold-light); margin-bottom: .75rem; font-size: 1.05rem; }
+
+    /* Left panel */
+    .passage-meta { margin-bottom: 1rem; }
+    .meta-row { display: flex; justify-content: space-between; margin-bottom: .4rem; font-family: var(--font-ui); font-size: .85rem; }
+    .meta-label { color: var(--text-3); }
+    .meta-value { color: var(--text); font-weight: 500; }
+    .passage-summary { font-size: .93rem; color: var(--text-2); line-height: 1.75; margin-top: 1rem; }
+    .passage-context { font-size: .88rem; color: var(--text-2); line-height: 1.7; margin-top: .75rem; font-style: italic; border-left: 2px solid var(--border2); padding-left: .85rem; }
+
+    /* Map */
+    #map { height: 280px; border-radius: var(--radius); overflow: hidden; }
+    .map-label { font-family: var(--font-ui); font-size: .8rem; color: var(--text-3); margin-top: .5rem; }
+
+    /* People */
+    .person-item { margin-bottom: .85rem; }
+    .person-name { font-weight: 600; color: var(--gold-light); font-family: var(--font-ui); font-size: .9rem; }
+    .person-role { font-family: var(--font-ui); font-size: .75rem; color: var(--teal); margin: .1rem 0; }
+    .person-desc { font-size: .85rem; color: var(--text-2); line-height: 1.55; }
+    details summary { cursor: pointer; }
+    details summary::-webkit-details-marker { color: var(--gold-dim); }
+
+    /* Cross-refs */
+    .xref-item {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: .85rem; margin-bottom: .65rem;
+    }
+    .xref-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .35rem; }
+    .xref-ref { font-family: var(--font-ui); font-weight: 600; color: var(--gold); font-size: .9rem; }
+    .xref-desc { font-size: .85rem; color: var(--text-2); }
+
+    /* ── States ── */
+    .idle-state {
+      text-align: center; padding: 5rem 2rem; color: var(--text-2);
+    }
+    .idle-state .idle-icon { font-size: 3rem; margin-bottom: 1rem; display: block; opacity: .6; }
+    .loading-state { text-align: center; padding: 4rem 2rem; }
+    .loading-state p { color: var(--text-2); font-style: italic; margin-top: 1rem; }
+    .error-state { background: rgba(192,57,43,.1); border: 1px solid rgba(192,57,43,.3); border-radius: var(--radius-lg); padding: 2rem; text-align: center; color: var(--scarlet2); }
+  </style>
+</head>
+<body class="page-body">
+  <script src="shared/data.js"></script>
+  <script src="shared/nav.js"></script>
+
+  <div class="explorer-header">
+    <h1>Scripture Explorer</h1>
+    <p>Search any passage or keywords to explore its context, geography, people, and connections.</p>
+    <div class="search-wrap" style="max-width:540px; margin:0 auto;">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="scripture-input" placeholder='e.g. "Isaiah 53" or "resurrection"' autocomplete="off">
+      <button class="search-clear" id="scripture-clear" title="Clear">✕</button>
+    </div>
+    <div class="pills-row">
+      <button class="pill-btn" data-q="Genesis 1">Genesis 1</button>
+      <button class="pill-btn" data-q="Exodus 12">Exodus 12</button>
+      <button class="pill-btn" data-q="Isaiah 53">Isaiah 53</button>
+      <button class="pill-btn" data-q="Psalm 22">Psalm 22</button>
+      <button class="pill-btn" data-q="John 1">John 1</button>
+      <button class="pill-btn" data-q="Revelation 5">Revelation 5</button>
+    </div>
+  </div>
+
+  <div class="results-wrap">
+    <!-- Idle -->
+    <div class="idle-state" id="idle-state">
+      <span class="idle-icon">📖</span>
+      <p>Enter a passage above to begin exploring.</p>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state hidden" id="loading-state">
+      <span class="spinner" style="width:36px;height:36px;border-width:3px;"></span>
+      <p>Searching the Scriptures…</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-state hidden" id="error-state">
+      <p id="error-msg"></p>
+    </div>
+
+    <!-- Results -->
+    <div class="hidden" id="results-state">
+      <div class="results-grid">
+        <!-- Left: Summary -->
+        <div>
+          <div class="result-panel" style="margin-bottom:1.25rem">
+            <h3 id="r-passage"></h3>
+            <div class="passage-meta">
+              <div class="meta-row"><span class="meta-label">Book</span><span class="meta-value" id="r-book"></span></div>
+              <div class="meta-row"><span class="meta-label">Author</span><span class="meta-value" id="r-author"></span></div>
+              <div class="meta-row"><span class="meta-label">Written</span><span class="meta-value" id="r-date"></span></div>
+            </div>
+            <div class="divider"></div>
+            <p class="passage-summary" id="r-summary"></p>
+            <p class="passage-context" id="r-context"></p>
+          </div>
+
+          <!-- People -->
+          <div class="result-panel" id="people-panel">
+            <h3>People</h3>
+            <div id="r-people"></div>
+          </div>
+        </div>
+
+        <!-- Right: Map + Cross-refs -->
+        <div>
+          <div class="result-panel" style="margin-bottom:1.25rem">
+            <h3>Location</h3>
+            <div id="map"></div>
+            <p class="map-label" id="r-location-desc"></p>
+          </div>
+          <div class="result-panel">
+            <h3>Cross-References</h3>
+            <div id="r-xrefs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let map = null;
+    let marker = null;
+
+    const input = document.getElementById('scripture-input');
+    const clearBtn = document.getElementById('scripture-clear');
+
+    /* ── Search trigger ── */
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(input.value.trim()); });
+    clearBtn.addEventListener('click', () => { input.value = ''; showIdle(); });
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        input.value = btn.dataset.q;
+        doSearch(btn.dataset.q);
+      });
+    });
+
+    function showIdle() {
+      ['idle-state','loading-state','error-state','results-state'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('idle-state').classList.remove('hidden');
+    }
+    function showLoading() {
+      ['idle-state','loading-state','error-state','results-state'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('loading-state').classList.remove('hidden');
+    }
+    function showError(msg) {
+      ['idle-state','loading-state','error-state','results-state'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('error-msg').textContent = msg;
+      document.getElementById('error-state').classList.remove('hidden');
+    }
+    function showResults() {
+      ['idle-state','loading-state','error-state','results-state'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('results-state').classList.remove('hidden');
+    }
+
+    async function doSearch(q) {
+      if (!q) return;
+      showLoading();
+      try {
+        const systemPrompt = `You are a biblical scholar. When given a scripture reference or keywords, return a JSON object with these exact fields:
+{
+  "passage": "string (e.g. Isaiah 53:1-12)",
+  "book": "string",
+  "chapter": number,
+  "author": "string",
+  "dateWritten": "string (e.g. ~700 BC)",
+  "summary": "string (2-3 sentences describing the passage content)",
+  "context": "string (1-2 sentences of historical/literary context)",
+  "people": [{"name": "string", "role": "string", "description": "string"}],
+  "location": {"name": "string", "lat": number, "lng": number, "description": "string"},
+  "crossReferences": [{"reference": "string", "testament": "OT or NT", "description": "string", "type": "prophecy/fulfillment | type/antitype | thematic | direct quote"}]
+}
+Return ONLY valid JSON. No markdown, no explanation, no code blocks.`;
+        const raw = await callClaude(
+          [{ role: 'user', content: q }],
+          systemPrompt,
+          1200
+        );
+        let data;
+        try { data = JSON.parse(raw.trim()); }
+        catch { throw new Error('The AI returned an unexpected format. Please try a different search.'); }
+        renderResults(data);
+      } catch (e) {
+        showError(e.message || 'Something went wrong. Try enabling your API key.');
+      }
+    }
+
+    function renderResults(d) {
+      // Text panels
+      document.getElementById('r-passage').textContent = d.passage || '—';
+      document.getElementById('r-book').textContent = d.book || '—';
+      document.getElementById('r-author').textContent = d.author || '—';
+      document.getElementById('r-date').textContent = d.dateWritten || '—';
+      document.getElementById('r-summary').textContent = d.summary || '';
+      document.getElementById('r-context').textContent = d.context || '';
+
+      // People
+      const people = d.people || [];
+      const peopleEl = document.getElementById('r-people');
+      if (people.length) {
+        peopleEl.innerHTML = people.map(p => `
+          <details class="person-item">
+            <summary>
+              <span class="person-name">${p.name}</span>
+              <span class="person-role"> — ${p.role}</span>
+            </summary>
+            <p class="person-desc" style="margin-top:.35rem">${p.description}</p>
+          </details>
+        `).join('');
+        document.getElementById('people-panel').classList.remove('hidden');
+      } else {
+        peopleEl.innerHTML = '<p class="text-muted" style="font-size:.85rem">No specific individuals named.</p>';
+      }
+
+      // Map
+      const loc = d.location || {};
+      const lat = loc.lat || BIBLICAL_LOCATIONS[loc.name]?.lat;
+      const lng = loc.lng || BIBLICAL_LOCATIONS[loc.name]?.lng;
+      const locName = loc.name || 'Unknown Location';
+      const locDesc = loc.description || BIBLICAL_LOCATIONS[locName]?.description || '';
+
+      initMap(lat || 31.768, lng || 35.214, locName, locDesc);
+      document.getElementById('r-location-desc').textContent = locDesc || locName;
+
+      // Cross-refs
+      const xrefs = d.crossReferences || [];
+      const xrefEl = document.getElementById('r-xrefs');
+      if (xrefs.length) {
+        xrefEl.innerHTML = xrefs.map(x => {
+          const typeLabel = { 'prophecy/fulfillment': 'Prophecy / Fulfilment', 'type/antitype': 'Type / Antitype', 'thematic': 'Thematic', 'direct quote': 'Direct Quote' }[x.type] || x.type || 'Cross-Reference';
+          const tagColor = x.testament === 'NT' ? 'teal' : 'gold';
+          return `<div class="xref-item">
+            <div class="xref-header">
+              <span class="xref-ref">${x.reference}</span>
+              <div style="display:flex;gap:.4rem;flex-shrink:0">
+                <span class="tag tag-${tagColor}">${x.testament}</span>
+                <span class="tag tag-grey">${typeLabel}</span>
+              </div>
+            </div>
+            <p class="xref-desc">${x.description}</p>
+          </div>`;
+        }).join('');
+      } else {
+        xrefEl.innerHTML = '<p class="text-muted" style="font-size:.85rem">No cross-references found.</p>';
+      }
+
+      showResults();
+    }
+
+    function initMap(lat, lng, name, desc) {
+      if (!map) {
+        map = L.map('map', { zoomControl: true, scrollWheelZoom: false });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+          maxZoom: 18
+        }).addTo(map);
+      }
+      map.setView([lat, lng], 7);
+      if (marker) marker.remove();
+      marker = L.marker([lat, lng])
+        .addTo(map)
+        .bindPopup(`<strong>${name}</strong><br><span style="font-size:.85rem">${desc}</span>`)
+        .openPopup();
+    }
+  </script>
+</body>
+</html>

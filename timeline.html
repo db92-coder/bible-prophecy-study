@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Biblical Timeline — Scarlet Thread</title>
+  <link rel="stylesheet" href="shared/style.css">
+  <style>
+    body { overflow: hidden; }
+
+    .timeline-toolbar {
+      position: fixed; top: var(--nav-h); left: 0; right: 0;
+      background: rgba(13,17,23,.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: .65rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem; z-index: 100; flex-wrap: wrap;
+    }
+    .timeline-toolbar h2 { font-size: 1.05rem; color: var(--gold-light); margin-right: auto; }
+    .toolbar-zoom { display: flex; gap: .35rem; }
+    .toolbar-zoom button {
+      width: 30px; height: 30px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); color: var(--text-2); font-size: 1rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: all 180ms;
+    }
+    .toolbar-zoom button:hover { background: var(--surface2); color: var(--text); }
+
+    /* ── Era legend pills ── */
+    .era-pills { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .era-pill { padding: .2rem .65rem; border-radius: 999px; font-family: var(--font-ui); font-size: .72rem; font-weight: 600; color: rgba(255,255,255,.85); }
+
+    /* ── Main canvas ── */
+    #timeline-wrap {
+      position: fixed;
+      top: calc(var(--nav-h) + 52px);
+      left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+      user-select: none;
+    }
+    #timeline-svg { width: 100%; height: 100%; cursor: grab; }
+    #timeline-svg:active { cursor: grabbing; }
+
+    /* ── Modal ── */
+    .event-modal-header { display: flex; align-items: flex-start; gap: .75rem; }
+    .event-modal-era {
+      display: inline-flex; align-items: center; padding: .2rem .65rem;
+      border-radius: 999px; font-family: var(--font-ui); font-size: .72rem; font-weight: 600;
+      color: rgba(255,255,255,.9); margin-bottom: .5rem;
+    }
+    .event-modal-year {
+      font-family: var(--font-ui); font-size: .82rem; color: var(--text-3); margin-bottom: .5rem;
+    }
+    .modal-body p { color: var(--text-2); font-size: .92rem; line-height: 1.75; }
+    .explore-link {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-family: var(--font-ui); font-size: .82rem; color: var(--gold);
+      border: 1px solid var(--gold-dim); border-radius: var(--radius);
+      padding: .3rem .75rem; margin-top: .75rem; transition: all 180ms;
+      text-decoration: none;
+    }
+    .explore-link:hover { background: rgba(212,168,67,.1); color: var(--gold-light); }
+  </style>
+</head>
+<body class="page-body">
+  <script src="shared/data.js"></script>
+  <script src="shared/nav.js"></script>
+
+  <div class="timeline-toolbar">
+    <h2>Biblical Timeline</h2>
+    <div class="era-pills" id="era-pills"></div>
+    <div style="margin-left:auto; display:flex; gap:.5rem; align-items:center;">
+      <div class="toolbar-zoom">
+        <button id="tz-in" title="Zoom in">+</button>
+        <button id="tz-out" title="Zoom out">−</button>
+        <button id="tz-reset" title="Reset">⌖</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="timeline-wrap">
+    <svg id="timeline-svg"><g id="tl-g"></g></svg>
+  </div>
+
+  <!-- Event Modal -->
+  <div class="modal-backdrop" id="event-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="event-modal-era" id="em-era"></div>
+          <h3 id="em-title"></h3>
+          <div class="event-modal-year" id="em-year"></div>
+        </div>
+        <button class="modal-close" id="em-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-label" style="margin-bottom:.5rem">Scripture</div>
+        <span class="scripture-ref" id="em-scripture"></span>
+        <div class="divider"></div>
+        <p id="em-description"></p>
+        <div class="divider"></div>
+        <div class="section-label" style="margin-bottom:.5rem">Significance</div>
+        <p id="em-significance"></p>
+        <a id="em-explore-link" class="explore-link" href="scripture-explorer.html">
+          🔍 Explore this passage
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script>
+    /* ── Constants ── */
+    const MARGIN = { top: 40, bottom: 60, left: 80, right: 80 };
+    const ERA_H = 40;       // era band height
+    const AXIS_Y = ERA_H;   // where the main axis sits
+    const MARKER_R = 7;     // event circle radius
+    const LABEL_Y = AXIS_Y + 30; // label baseline below axis
+
+    /* ── Era colours ── */
+    const ERA_COLOR = {};
+    TIMELINE_ERAS.forEach(e => { ERA_COLOR[e.name] = e.color; });
+
+    /* ── Year → label ── */
+    function fmtYear(y) {
+      if (y === 0) return 'AD 1';
+      return y < 0 ? `${Math.abs(y)} BC` : `AD ${y}`;
+    }
+
+    /* ── Build era pills in toolbar ── */
+    const pillsEl = document.getElementById('era-pills');
+    TIMELINE_ERAS.forEach(e => {
+      const span = document.createElement('span');
+      span.className = 'era-pill';
+      span.textContent = e.name;
+      span.style.background = e.color + '55';
+      span.style.border = `1px solid ${e.color}66`;
+      span.style.color = e.color;
+      pillsEl.appendChild(span);
+    });
+
+    /* ── SVG ── */
+    const svg = d3.select('#timeline-svg');
+    const g = d3.select('#tl-g');
+    const wrap = document.getElementById('timeline-wrap');
+
+    function getSize() {
+      return { w: wrap.clientWidth, h: wrap.clientHeight };
+    }
+
+    /* ── Scale ── */
+    const MIN_YEAR = -4100;
+    const MAX_YEAR = 110;
+    const PIXELS_PER_YEAR_DEFAULT = 0.3; // very compressed initially
+    let pixelsPerYear = PIXELS_PER_YEAR_DEFAULT;
+
+    function yearToX(y) { return (y - MIN_YEAR) * pixelsPerYear; }
+    function totalWidth() { return (MAX_YEAR - MIN_YEAR) * pixelsPerYear; }
+
+    /* ── Zoom ── */
+    const zoom = d3.zoom()
+      .scaleExtent([0.08, 20])
+      .on('zoom', e => {
+        g.attr('transform', e.transform);
+      });
+    svg.call(zoom);
+
+    /* ── Draw ── */
+    function draw() {
+      g.selectAll('*').remove();
+      const { h } = getSize();
+      const contentH = h - MARGIN.top - MARGIN.bottom;
+      const axisY = MARGIN.top + ERA_H;
+      const midY = axisY;
+
+      // Era bands
+      g.selectAll('rect.era')
+        .data(TIMELINE_ERAS)
+        .join('rect')
+        .attr('class', 'era')
+        .attr('x', d => yearToX(d.start))
+        .attr('y', MARGIN.top)
+        .attr('width', d => (d.end - d.start) * pixelsPerYear)
+        .attr('height', ERA_H)
+        .attr('fill', d => d.color + '44')
+        .attr('stroke', d => d.color + '66')
+        .attr('stroke-width', 1);
+
+      // Era labels
+      g.selectAll('text.era-label')
+        .data(TIMELINE_ERAS.filter(e => (e.end - e.start) * pixelsPerYear > 60))
+        .join('text')
+        .attr('class', 'era-label')
+        .attr('x', d => yearToX(d.start) + (d.end - d.start) * pixelsPerYear / 2)
+        .attr('y', MARGIN.top + ERA_H / 2)
+        .attr('text-anchor', 'middle')
+        .attr('dominant-baseline', 'middle')
+        .attr('fill', d => d.color)
+        .attr('font-family', 'Inter, sans-serif')
+        .attr('font-size', '9px')
+        .attr('font-weight', '600')
+        .attr('letter-spacing', '0.08em')
+        .text(d => d.name.toUpperCase());
+
+      // Main axis line
+      g.append('line')
+        .attr('x1', yearToX(MIN_YEAR)).attr('x2', yearToX(MAX_YEAR))
+        .attr('y1', midY).attr('y2', midY)
+        .attr('stroke', '#444c56').attr('stroke-width', 2);
+
+      // Axis ticks & labels
+      const tickYears = [-4000,-3500,-3000,-2500,-2000,-1500,-1000,-500,-200,-100,-50,0,30,50,100];
+      g.selectAll('g.tick')
+        .data(tickYears)
+        .join('g')
+        .attr('class', 'tick')
+        .attr('transform', d => `translate(${yearToX(d)},0)`)
+        .call(tick => {
+          tick.append('line')
+            .attr('y1', midY - 6).attr('y2', midY + 6)
+            .attr('stroke', '#6e7681').attr('stroke-width', 1);
+          tick.append('text')
+            .attr('y', midY + 18)
+            .attr('text-anchor', 'middle')
+            .attr('fill', '#8b949e')
+            .attr('font-family', 'Inter, sans-serif')
+            .attr('font-size', '8px')
+            .text(d => fmtYear(d));
+        });
+
+      // Events — alternate above/below axis
+      TIMELINE_EVENTS.forEach((ev, i) => {
+        const x = yearToX(ev.year);
+        const above = i % 2 === 0;
+        const stemLen = above ? 40 + (i % 3) * 12 : 40 + (i % 3) * 12;
+        const markerY = above ? midY - stemLen - MARKER_R : midY + stemLen + MARKER_R;
+        const eraColor = ERA_COLOR[ev.era] || '#8a6f3c';
+
+        const grp = g.append('g')
+          .attr('class', 'event-grp')
+          .style('cursor', 'pointer')
+          .on('click', () => openModal(ev));
+
+        // Stem
+        grp.append('line')
+          .attr('x1', x).attr('x2', x)
+          .attr('y1', midY).attr('y2', markerY + (above ? MARKER_R : -MARKER_R))
+          .attr('stroke', eraColor).attr('stroke-width', 1.5).attr('stroke-opacity', .6);
+
+        // Circle
+        grp.append('circle')
+          .attr('cx', x).attr('cy', markerY)
+          .attr('r', MARKER_R)
+          .attr('fill', eraColor + 'cc')
+          .attr('stroke', eraColor)
+          .attr('stroke-width', 1.5)
+          .on('mouseenter', function() { d3.select(this).attr('r', MARKER_R + 3).attr('fill', eraColor); })
+          .on('mouseleave', function() { d3.select(this).attr('r', MARKER_R).attr('fill', eraColor + 'cc'); });
+
+        // Label
+        const labelY = above ? markerY - MARKER_R - 6 : markerY + MARKER_R + 14;
+        grp.append('text')
+          .attr('x', x).attr('y', labelY)
+          .attr('text-anchor', 'middle')
+          .attr('fill', '#e6edf3')
+          .attr('font-family', 'Inter, sans-serif')
+          .attr('font-size', '9px')
+          .attr('font-weight', '500')
+          .text(ev.title.length > 18 ? ev.title.slice(0, 16) + '…' : ev.title);
+      });
+    }
+
+    /* ── Initial centring ── */
+    function initialView() {
+      const { w, h } = getSize();
+      const totalW = totalWidth() + MARGIN.left + MARGIN.right;
+      const scale = w / totalW;
+      svg.call(zoom.transform, d3.zoomIdentity.translate(MARGIN.left, 0).scale(scale));
+    }
+
+    /* ── Modal ── */
+    function openModal(ev) {
+      const eraColor = ERA_COLOR[ev.era] || '#8a6f3c';
+      const eraEl = document.getElementById('em-era');
+      eraEl.textContent = ev.era;
+      eraEl.style.background = eraColor + '44';
+      eraEl.style.border = `1px solid ${eraColor}66`;
+      eraEl.style.color = eraColor;
+      document.getElementById('em-title').textContent = ev.title;
+      document.getElementById('em-year').textContent = fmtYear(ev.year);
+      document.getElementById('em-scripture').textContent = ev.scripture;
+      document.getElementById('em-description').textContent = ev.description;
+      document.getElementById('em-significance').textContent = ev.significance;
+      const link = document.getElementById('em-explore-link');
+      link.href = `scripture-explorer.html`;
+      link.onclick = () => {
+        sessionStorage.setItem('exploreQuery', ev.scripture);
+      };
+      document.getElementById('event-modal').classList.add('open');
+    }
+
+    document.getElementById('em-close').addEventListener('click', () => {
+      document.getElementById('event-modal').classList.remove('open');
+    });
+    document.getElementById('event-modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('event-modal'))
+        document.getElementById('event-modal').classList.remove('open');
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('event-modal').classList.remove('open'); });
+
+    /* ── Zoom buttons ── */
+    document.getElementById('tz-in').addEventListener('click', () => svg.transition().call(zoom.scaleBy, 1.5));
+    document.getElementById('tz-out').addEventListener('click', () => svg.transition().call(zoom.scaleBy, 0.67));
+    document.getElementById('tz-reset').addEventListener('click', () => {
+      initialView();
+    });
+
+    draw();
+    initialView();
+
+    window.addEventListener('resize', () => { draw(); initialView(); });
+  </script>
+</body>
+</html>

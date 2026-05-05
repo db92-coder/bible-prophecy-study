@@ -1,0 +1,837 @@
+/* shared/data.js — all hardcoded application data */
+
+// API key injected at runtime — user must set window.CLAUDE_API_KEY
+
+/* ── Biblical Locations ─────────────────────────────────────────── */
+const BIBLICAL_LOCATIONS = {
+  "Eden":        { lat: 33.0,    lng: 44.5,    description: "The Garden of Eden, approximate location in Mesopotamia near the confluence of great rivers." },
+  "Mount Ararat":{ lat: 39.702,  lng: 44.299,  description: "Traditional resting place of Noah's ark after the flood (Genesis 8:4)." },
+  "Ur":          { lat: 30.962,  lng: 46.103,  description: "Abraham's birthplace in Mesopotamia, modern southern Iraq (Genesis 11:31)." },
+  "Haran":       { lat: 36.863,  lng: 39.023,  description: "City where Abraham's family settled before entering Canaan (Genesis 11:32)." },
+  "Canaan":      { lat: 31.5,    lng: 35.0,    description: "The Promised Land given to Abraham and his descendants (Genesis 12:5)." },
+  "Egypt":       { lat: 30.044,  lng: 31.236,  description: "Land of Israel's slavery and the Exodus; Goshen region of the Nile delta." },
+  "Mount Sinai": { lat: 28.539,  lng: 33.975,  description: "Mountain where Moses received the Law; also called Horeb (Exodus 19-20)." },
+  "Jerusalem":   { lat: 31.768,  lng: 35.214,  description: "City of David, site of the Temple, the crucifixion, and the resurrection." },
+  "Bethlehem":   { lat: 31.705,  lng: 35.202,  description: "Birthplace of David and Jesus, called the City of David (Micah 5:2; Luke 2:4)." },
+  "Nazareth":    { lat: 32.700,  lng: 35.303,  description: "Childhood home of Jesus; where Gabriel announced His birth (Luke 1:26)." },
+  "Galilee":     { lat: 32.832,  lng: 35.585,  description: "Region of Jesus' ministry; the Sea of Galilee where He called His disciples." },
+  "Jericho":     { lat: 31.867,  lng: 35.439,  description: "First city conquered by Israel in Canaan; where Rahab sheltered the spies (Joshua 2)." },
+  "Babylon":     { lat: 32.536,  lng: 44.418,  description: "Imperial capital of Nebuchadnezzar; where Judah was exiled for 70 years (Daniel 1)." },
+  "Nineveh":     { lat: 36.346,  lng: 43.148,  description: "Capital of Assyria; sent Jonah; took the Northern Kingdom captive in 722 BC." },
+  "Patmos":      { lat: 37.321,  lng: 26.547,  description: "Greek island where the apostle John received the Book of Revelation (~AD 95)." },
+  "Bethel":      { lat: 31.929,  lng: 35.221,  description: "Where Jacob saw the ladder to heaven and God confirmed the Abrahamic covenant (Genesis 28)." },
+  "Hebron":      { lat: 31.530,  lng: 35.095,  description: "Where Abraham, Isaac, Jacob, and their wives are buried; David's first capital." },
+  "Jordan River":{ lat: 31.844,  lng: 35.551,  description: "Where Israel crossed into Canaan, where Jesus was baptised by John." },
+  "Mount Carmel":{ lat: 32.737,  lng: 35.055,  description: "Where Elijah defeated 450 prophets of Baal with fire from heaven (1 Kings 18)." },
+  "Capernaum":   { lat: 32.881,  lng: 35.575,  description: "Headquarters of Jesus' Galilean ministry; home of Peter and Andrew." },
+};
+
+/* ── Prophecies (30) ────────────────────────────────────────────── */
+const PROPHECIES = [
+  {
+    id: 1,
+    reference: "Genesis 3:15",
+    book: "Genesis", chapter: 3, verse: "15", testament: "OT",
+    category: "Messianic",
+    title: "Seed of the Woman",
+    text: "I will put enmity between you and the woman, and between your offspring and her offspring; he shall bruise your head, and you shall bruise his heel.",
+    description: "The proto-evangelium — the first gospel. God promises that a descendant of Eve will crush the serpent (Satan), though at personal cost. The virgin birth fulfils 'her offspring' (not 'his').",
+    fulfillment: "Jesus's death and resurrection crushed Satan's power (Hebrews 2:14), yet Jesus suffered ('bruised his heel') at the cross.",
+    fulfillmentReference: "Hebrews 2:14; Romans 16:20; Galatians 4:4",
+    tags: ["Virgin Birth", "Crucifixion", "Resurrection"]
+  },
+  {
+    id: 2,
+    reference: "Genesis 12:1–3",
+    book: "Genesis", chapter: 12, verse: "1–3", testament: "OT",
+    category: "Covenant",
+    title: "Blessing to All Nations through Abraham",
+    text: "In you all the families of the earth shall be blessed.",
+    description: "God promises Abraham that through his lineage every nation on earth will be blessed. This is foundational to the entire Bible's storyline.",
+    fulfillment: "Jesus, a descendant of Abraham, brought salvation to all nations (Galatians 3:8, 16).",
+    fulfillmentReference: "Galatians 3:8, 16; Matthew 1:1",
+    tags: ["Abraham", "Nations", "Covenant"]
+  },
+  {
+    id: 3,
+    reference: "Genesis 49:10",
+    book: "Genesis", chapter: 49, verse: "10", testament: "OT",
+    category: "Messianic",
+    title: "Sceptre from Judah",
+    text: "The sceptre shall not depart from Judah, nor the ruler's staff from between his feet, until tribute comes to him; and to him shall be the obedience of the peoples.",
+    description: "Jacob's deathbed prophecy that the royal line — and the Messiah — would come through the tribe of Judah.",
+    fulfillment: "Jesus is 'the Lion of the tribe of Judah' (Revelation 5:5) and 'King of kings'.",
+    fulfillmentReference: "Revelation 5:5; Matthew 1:2–3; Luke 3:33",
+    tags: ["Judah", "Kingship", "Lineage"]
+  },
+  {
+    id: 4,
+    reference: "Numbers 24:17",
+    book: "Numbers", chapter: 24, verse: "17", testament: "OT",
+    category: "Messianic",
+    title: "Star Out of Jacob",
+    text: "A star shall come out of Jacob, and a sceptre shall rise out of Israel.",
+    description: "Balaam's involuntary prophecy of a coming royal figure from Israel who would rule over the nations.",
+    fulfillment: "The Magi followed a star to find Jesus (Matthew 2:2); Jesus calls Himself 'the bright morning star' (Revelation 22:16).",
+    fulfillmentReference: "Matthew 2:2; Revelation 22:16",
+    tags: ["Star of Bethlehem", "Kingship", "Magi"]
+  },
+  {
+    id: 5,
+    reference: "Deuteronomy 18:15–19",
+    book: "Deuteronomy", chapter: 18, verse: "15–19", testament: "OT",
+    category: "Messianic",
+    title: "Prophet Like Moses",
+    text: "The LORD your God will raise up for you a prophet like me from among you, from your brothers — it is to him you shall listen.",
+    description: "Moses foretells that God would raise up another prophet in his mould — a deliverer, mediator between God and man, and lawgiver.",
+    fulfillment: "Peter identifies Jesus as this prophet (Acts 3:22). Jesus is the mediator of the New Covenant (Hebrews 9:15).",
+    fulfillmentReference: "Acts 3:22–23; John 5:46; Hebrews 9:15",
+    tags: ["Moses", "Prophet", "Mediator"]
+  },
+  {
+    id: 6,
+    reference: "2 Samuel 7:12–16",
+    book: "2 Samuel", chapter: 7, verse: "12–16", testament: "OT",
+    category: "Covenant",
+    title: "Davidic Covenant",
+    text: "I will raise up your offspring after you… and I will establish his kingdom. He shall build a house for my name, and I will establish the throne of his kingdom forever.",
+    description: "God promises David an eternal dynasty. One of David's descendants will reign forever — a promise that transcends Solomon.",
+    fulfillment: "Jesus is called 'Son of David' 17 times in the NT. He sits on David's throne forever (Luke 1:32–33).",
+    fulfillmentReference: "Luke 1:32–33; Acts 2:29–31; Revelation 22:16",
+    tags: ["David", "Eternal Throne", "Covenant"]
+  },
+  {
+    id: 7,
+    reference: "Psalm 2:1–12",
+    book: "Psalms", chapter: 2, verse: "1–12", testament: "OT",
+    category: "Messianic",
+    title: "Son of God, Anointed King",
+    text: "You are my Son; today I have begotten you. Ask of me, and I will make the nations your heritage.",
+    description: "A royal psalm describing the nations raging against God's anointed (Messiah). God installs His Son as King on Zion. All kings are warned to bow before Him.",
+    fulfillment: "Acts 4:25–27 identifies this with Jesus. At His baptism God says 'This is my beloved Son' (Matthew 3:17).",
+    fulfillmentReference: "Acts 4:25–27; Matthew 3:17; Hebrews 1:5",
+    tags: ["Son of God", "Kingship", "Baptism"]
+  },
+  {
+    id: 8,
+    reference: "Psalm 16:8–11",
+    book: "Psalms", chapter: 16, verse: "8–11", testament: "OT",
+    category: "Resurrection",
+    title: "No Corruption in the Grave",
+    text: "For you will not abandon my soul to Sheol, or let your holy one see corruption.",
+    description: "David writes of one whose body would not decompose — impossible for David himself (Acts 2:29). This points to a bodily resurrection.",
+    fulfillment: "Peter's Pentecost sermon identifies this with Jesus's resurrection (Acts 2:29–31).",
+    fulfillmentReference: "Acts 2:29–31; Acts 13:35",
+    tags: ["Resurrection", "Burial", "Incorruptible"]
+  },
+  {
+    id: 9,
+    reference: "Psalm 22:1–31",
+    book: "Psalms", chapter: 22, verse: "1–31", testament: "OT",
+    category: "Suffering",
+    title: "Crucifixion in Detail",
+    text: "My God, my God, why have you forsaken me?… They have pierced my hands and feet… they divide my garments among them, and for my clothing they cast lots.",
+    description: "Written ~1000 years before crucifixion was invented, this psalm describes in precise detail the physical and emotional experience of the cross — pierced hands and feet, thirst, exposed bones, mocking crowds, divided clothing.",
+    fulfillment: "Jesus quotes v.1 from the cross (Matthew 27:46); soldiers cast lots for His clothing (John 19:24).",
+    fulfillmentReference: "Matthew 27:35, 46; John 19:24, 28; Luke 23:35",
+    tags: ["Crucifixion", "Forsaken", "Garments", "Mocked"]
+  },
+  {
+    id: 10,
+    reference: "Psalm 34:20",
+    book: "Psalms", chapter: 34, verse: "20", testament: "OT",
+    category: "Crucifixion",
+    title: "Not a Bone Broken",
+    text: "He keeps all his bones; not one of them is broken.",
+    description: "A promise of divine protection that also foreshadows the Passover lamb requirement (Exodus 12:46) and points to the Messiah.",
+    fulfillment: "The soldiers did not break Jesus's legs (John 19:33, 36), an event John explicitly connects to this scripture.",
+    fulfillmentReference: "John 19:33, 36; Exodus 12:46",
+    tags: ["Crucifixion", "Passover", "Bones"]
+  },
+  {
+    id: 11,
+    reference: "Psalm 41:9",
+    book: "Psalms", chapter: 41, verse: "9", testament: "OT",
+    category: "Betrayal",
+    title: "Betrayed by a Close Friend",
+    text: "Even my close friend in whom I trusted, who ate my bread, has lifted his heel against me.",
+    description: "A Davidic lament that Jesus applies to Himself and Judas at the Last Supper.",
+    fulfillment: "Judas Iscariot, who shared meals with Jesus, betrayed Him for 30 pieces of silver (John 13:18).",
+    fulfillmentReference: "John 13:18; Matthew 26:21–25",
+    tags: ["Judas", "Betrayal", "Last Supper"]
+  },
+  {
+    id: 12,
+    reference: "Psalm 69:20–21",
+    book: "Psalms", chapter: 69, verse: "20–21", testament: "OT",
+    category: "Suffering",
+    title: "Vinegar Offered to Drink",
+    text: "They gave me poison for food, and for my thirst they gave me sour wine to drink.",
+    description: "A messianic psalm of suffering that includes the detail of sour wine offered to the sufferer.",
+    fulfillment: "Jesus was offered vinegar (sour wine) while on the cross (Matthew 27:48; John 19:28–30).",
+    fulfillmentReference: "Matthew 27:48; John 19:28–30",
+    tags: ["Crucifixion", "Suffering", "Vinegar"]
+  },
+  {
+    id: 13,
+    reference: "Psalm 110:1–4",
+    book: "Psalms", chapter: 110, verse: "1–4", testament: "OT",
+    category: "Messianic",
+    title: "Lord at God's Right Hand / Priest after Melchizedek",
+    text: "The LORD says to my Lord: 'Sit at my right hand, until I make your enemies your footstool.' You are a priest forever after the order of Melchizedek.",
+    description: "The most-quoted OT passage in the NT. David calls his own descendant 'Lord' — only possible if the Messiah is divine. He is both eternal King and eternal High Priest.",
+    fulfillment: "Jesus quotes this to confound the Pharisees (Matthew 22:44). Hebrews 5–7 extensively unpacks the Melchizedek priesthood.",
+    fulfillmentReference: "Matthew 22:44; Acts 2:34; Hebrews 5:6; Hebrews 7",
+    tags: ["Ascension", "Priesthood", "Melchizedek", "Divinity"]
+  },
+  {
+    id: 14,
+    reference: "Isaiah 7:14",
+    book: "Isaiah", chapter: 7, verse: "14", testament: "OT",
+    category: "Birth",
+    title: "Virgin Birth",
+    text: "Behold, the virgin shall conceive and bear a son, and shall call his name Immanuel.",
+    description: "Isaiah gives King Ahaz a sign: a virgin (almah / parthenos in LXX) will conceive. 'Immanuel' means 'God with us' — pointing to the divine nature of the child.",
+    fulfillment: "Mary, a virgin, conceived Jesus by the Holy Spirit (Matthew 1:18–23). Matthew explicitly cites this prophecy.",
+    fulfillmentReference: "Matthew 1:18–23; Luke 1:27, 31, 35",
+    tags: ["Virgin Birth", "Immanuel", "Incarnation"]
+  },
+  {
+    id: 15,
+    reference: "Isaiah 9:6–7",
+    book: "Isaiah", chapter: 9, verse: "6–7", testament: "OT",
+    category: "Messianic",
+    title: "Wonderful Counsellor, Prince of Peace",
+    text: "For to us a child is born, to us a son is given; and the government shall be upon his shoulder, and his name shall be called Wonderful Counsellor, Mighty God, Everlasting Father, Prince of Peace.",
+    description: "Isaiah gives the Messiah four compound divine names: Wonderful Counsellor, Mighty God, Everlasting Father, Prince of Peace — an unmistakable claim to divinity.",
+    fulfillment: "Jesus fulfils every title: His wisdom astounds (Luke 2:47); He performs miracles as Mighty God; His reign is eternal.",
+    fulfillmentReference: "Luke 2:11; John 14:27; Revelation 11:15",
+    tags: ["Divinity", "Names", "Kingdom", "Peace"]
+  },
+  {
+    id: 16,
+    reference: "Isaiah 11:1–2",
+    book: "Isaiah", chapter: 11, verse: "1–2", testament: "OT",
+    category: "Messianic",
+    title: "Branch from Jesse",
+    text: "There shall come forth a shoot from the stump of Jesse, and a branch from his roots shall bear fruit. And the Spirit of the LORD shall rest upon him.",
+    description: "After the Assyrian destruction, the royal tree of Jesse would appear 'cut down' — yet a new branch (the Messiah) would sprout. The seven-fold Spirit would rest on Him.",
+    fulfillment: "Jesus descended from Jesse/David when the dynasty had 'lost the throne.' The Spirit descended on Him at baptism (Luke 3:21–22).",
+    fulfillmentReference: "Luke 3:21–23, 31; Romans 15:12",
+    tags: ["David", "Holy Spirit", "Branch", "Anointing"]
+  },
+  {
+    id: 17,
+    reference: "Isaiah 40:3–5",
+    book: "Isaiah", chapter: 40, verse: "3–5", testament: "OT",
+    category: "Forerunner",
+    title: "Voice in the Wilderness",
+    text: "A voice cries: 'In the wilderness prepare the way of the LORD; make straight in the desert a highway for our God.'",
+    description: "A herald would prepare the way for God Himself. The imagery is of an ancient king who would send a messenger ahead to prepare the road.",
+    fulfillment: "All four Gospels apply this to John the Baptist (Matthew 3:3; Mark 1:3; Luke 3:4–6; John 1:23).",
+    fulfillmentReference: "Matthew 3:3; Mark 1:3; Luke 3:4–6; John 1:23",
+    tags: ["John the Baptist", "Forerunner", "Preparation"]
+  },
+  {
+    id: 18,
+    reference: "Isaiah 50:6",
+    book: "Isaiah", chapter: 50, verse: "6", testament: "OT",
+    category: "Suffering",
+    title: "Beaten, Spat Upon, Mocked",
+    text: "I gave my back to those who strike, and my cheeks to those who pull out the beard; I hid not my face from disgrace and spitting.",
+    description: "The third Servant Song describes voluntary submission to humiliation — flogging, beard-pulling, and spitting.",
+    fulfillment: "Jesus was flogged, spat upon, and mocked before the crucifixion (Matthew 26:67; 27:26, 30).",
+    fulfillmentReference: "Matthew 26:67; 27:26, 30; Mark 14:65",
+    tags: ["Suffering", "Flogging", "Mocking"]
+  },
+  {
+    id: 19,
+    reference: "Isaiah 52:13–53:12",
+    book: "Isaiah", chapter: 53, verse: "1–12", testament: "OT",
+    category: "Suffering",
+    title: "Suffering Servant",
+    text: "He was wounded for our transgressions; he was crushed for our iniquities; upon him was the chastisement that brought us peace, and with his stripes we are healed.",
+    description: "The climactic fourth Servant Song, written ~700 BC. It describes in remarkable detail a substitutionary death: rejected, silent before accusers, buried with the rich, suffering on behalf of others' sins.",
+    fulfillment: "The Ethiopian eunuch asks 'About whom does the prophet say this?' Philip answers: Jesus (Acts 8:32–35).",
+    fulfillmentReference: "Acts 8:32–35; 1 Peter 2:24–25; Romans 4:25",
+    tags: ["Substitution", "Atonement", "Crucifixion", "Resurrection"]
+  },
+  {
+    id: 20,
+    reference: "Isaiah 61:1–2",
+    book: "Isaiah", chapter: 61, verse: "1–2", testament: "OT",
+    category: "Ministry",
+    title: "Good News to the Poor",
+    text: "The Spirit of the Lord GOD is upon me, because the LORD has anointed me to bring good news to the poor; he has sent me to bind up the brokenhearted, to proclaim liberty to the captives.",
+    description: "A messianic manifesto describing a Spirit-anointed servant whose mission is liberation and proclamation.",
+    fulfillment: "Jesus reads this text in the Nazareth synagogue and declares 'Today this Scripture has been fulfilled in your hearing' (Luke 4:18–21).",
+    fulfillmentReference: "Luke 4:18–21",
+    tags: ["Ministry", "Holy Spirit", "Anointing", "Proclamation"]
+  },
+  {
+    id: 21,
+    reference: "Jeremiah 31:15",
+    book: "Jeremiah", chapter: 31, verse: "15", testament: "OT",
+    category: "Birth",
+    title: "Rachel Weeping for Her Children",
+    text: "A voice is heard in Ramah, lamentation and bitter weeping. Rachel is weeping for her children; she refuses to be comforted, because they are no more.",
+    description: "Originally written of the Babylonian exile, Matthew sees a deeper fulfilment in Herod's slaughter of the innocents.",
+    fulfillment: "Herod's massacre of infant boys in Bethlehem (Matthew 2:16–18).",
+    fulfillmentReference: "Matthew 2:16–18",
+    tags: ["Birth", "Herod", "Bethlehem", "Massacre"]
+  },
+  {
+    id: 22,
+    reference: "Micah 5:2",
+    book: "Micah", chapter: 5, verse: "2", testament: "OT",
+    category: "Birth",
+    title: "Born in Bethlehem",
+    text: "But you, O Bethlehem Ephrathah, who are too little to be among the clans of Judah, from you shall come forth for me one who is to be ruler in Israel, whose coming forth is from of old, from ancient days.",
+    description: "Micah names the precise birthplace of the Messiah: Bethlehem Ephrathah (to distinguish it from another Bethlehem). The phrase 'from ancient days' implies the pre-existence of the Messiah.",
+    fulfillment: "Jesus was born in Bethlehem (Matthew 2:1). The chief priests quote this text to Herod (Matthew 2:5–6).",
+    fulfillmentReference: "Matthew 2:1, 5–6; Luke 2:4–7",
+    tags: ["Birth", "Bethlehem", "Pre-existence"]
+  },
+  {
+    id: 23,
+    reference: "Zechariah 9:9",
+    book: "Zechariah", chapter: 9, verse: "9", testament: "OT",
+    category: "Triumphal Entry",
+    title: "King Entering on a Donkey",
+    text: "Rejoice greatly, O daughter of Zion! Shout aloud, O daughter of Jerusalem! Behold, your king is coming to you; righteous and having salvation is he, humble and mounted on a donkey, on a colt, the foal of a donkey.",
+    description: "In a world where kings rode warhorses, this king would arrive on a donkey — a picture of humility and peace.",
+    fulfillment: "Jesus's triumphal entry into Jerusalem (Matthew 21:1–9; John 12:14–15).",
+    fulfillmentReference: "Matthew 21:1–9; John 12:14–15",
+    tags: ["Triumphal Entry", "Palm Sunday", "Humility", "Jerusalem"]
+  },
+  {
+    id: 24,
+    reference: "Zechariah 11:12–13",
+    book: "Zechariah", chapter: 11, verse: "12–13", testament: "OT",
+    category: "Betrayal",
+    title: "Thirty Pieces of Silver",
+    text: "So they weighed out as my wages thirty pieces of silver. Then the LORD said to me, 'Throw it to the potter' — the lordly price at which I was priced by them. So I took the thirty pieces of silver and threw them into the house of the LORD, to the potter.",
+    description: "Written 500 years before: thirty pieces of silver (the price of a slave), returned to the Temple, used to buy a potter's field.",
+    fulfillment: "Judas's exact betrayal price, returned to the Temple, used to buy the potter's field (Matthew 26:15; 27:3–10).",
+    fulfillmentReference: "Matthew 26:15; 27:3–10",
+    tags: ["Judas", "Betrayal", "Silver", "Potter's Field"]
+  },
+  {
+    id: 25,
+    reference: "Zechariah 12:10",
+    book: "Zechariah", chapter: 12, verse: "10", testament: "OT",
+    category: "Crucifixion",
+    title: "They Will Look on Me Whom They Pierced",
+    text: "And I will pour out on the house of David and the inhabitants of Jerusalem a spirit of grace and pleas for mercy, so that, when they look on me, on him whom they have pierced, they shall mourn for him.",
+    description: "God Himself speaks in the first person ('on me') yet the one pierced is a separate figure — a remarkable hint at the Trinity and the divine nature of the crucified one.",
+    fulfillment: "Jesus was pierced by a spear on the cross (John 19:34, 37).",
+    fulfillmentReference: "John 19:34, 37; Revelation 1:7",
+    tags: ["Crucifixion", "Pierced", "Mourning"]
+  },
+  {
+    id: 26,
+    reference: "Zechariah 13:7",
+    book: "Zechariah", chapter: 13, verse: "7", testament: "OT",
+    category: "Betrayal",
+    title: "Strike the Shepherd, Sheep Scattered",
+    text: "Awake, O sword, against my shepherd, against the man who stands next to me, declares the LORD of hosts. Strike the shepherd, and the sheep will be scattered.",
+    description: "God refers to the shepherd as 'the man who stands next to me' — His equal — and commands a sword against him. The result is the scattering of his flock.",
+    fulfillment: "Jesus quotes this at Gethsemane, predicting His disciples would flee (Matthew 26:31; Mark 14:27).",
+    fulfillmentReference: "Matthew 26:31; Mark 14:27",
+    tags: ["Arrest", "Disciples", "Shepherd"]
+  },
+  {
+    id: 27,
+    reference: "Malachi 3:1",
+    book: "Malachi", chapter: 3, verse: "1", testament: "OT",
+    category: "Forerunner",
+    title: "My Messenger Will Prepare the Way",
+    text: "Behold, I send my messenger, and he will prepare the way before me. And the Lord whom you seek will suddenly come to his temple; and the messenger of the covenant in whom you delight, behold, he is coming.",
+    description: "The last prophetic book before 400 years of silence promises a forerunner, and that 'the Lord' Himself would come to the Temple.",
+    fulfillment: "John the Baptist prepared the way; Jesus cleansed the Temple and taught there (Mark 1:2–4; Matthew 21:12).",
+    fulfillmentReference: "Mark 1:2–4; Luke 7:27; Matthew 21:12",
+    tags: ["John the Baptist", "Forerunner", "Temple"]
+  },
+  {
+    id: 28,
+    reference: "Malachi 4:5–6",
+    book: "Malachi", chapter: 4, verse: "5–6", testament: "OT",
+    category: "Forerunner",
+    title: "Elijah Before the Day of the Lord",
+    text: "Behold, I will send you Elijah the prophet before the great and awesome day of the LORD comes.",
+    description: "The very last verses of the OT promise an 'Elijah' figure before the day of judgment — building the bridge to the NT.",
+    fulfillment: "Jesus identifies John the Baptist as the Elijah who was to come (Matthew 11:14; 17:10–13).",
+    fulfillmentReference: "Matthew 11:14; 17:10–13; Luke 1:17",
+    tags: ["John the Baptist", "Elijah", "Forerunner"]
+  },
+  {
+    id: 29,
+    reference: "Daniel 9:25–26",
+    book: "Daniel", chapter: 9, verse: "25–26", testament: "OT",
+    category: "Timeline",
+    title: "Seventy Weeks — Messiah Cut Off",
+    text: "Know therefore and understand that from the going out of the word to restore and build Jerusalem to the coming of an anointed one, a prince, there shall be seven weeks. Then for sixty-two weeks it shall be built again… And after the sixty-two weeks, an anointed one shall be cut off and shall have nothing.",
+    description: "Daniel's 70-weeks prophecy gives a precise timetable from the decree to rebuild Jerusalem to the Messiah's death. Many scholars calculate this lands squarely in the 1st century AD.",
+    fulfillment: "From Artaxerxes' decree (445 BC) to Jesus's triumphal entry calculates to 69 prophetic weeks; then the Messiah was 'cut off' — crucified.",
+    fulfillmentReference: "Nehemiah 2:1–8; Luke 19:41–44; Matthew 27:50",
+    tags: ["Timeline", "Cut Off", "Crucifixion", "Decree"]
+  },
+  {
+    id: 30,
+    reference: "Isaiah 42:1–4",
+    book: "Isaiah", chapter: 42, verse: "1–4", testament: "OT",
+    category: "Ministry",
+    title: "My Servant, Justice to the Nations",
+    text: "Behold my servant, whom I uphold, my chosen, in whom my soul delights; I have put my Spirit upon him; he will bring forth justice to the nations. He will not cry aloud or lift up his voice, or make it heard in the street.",
+    description: "The first of Isaiah's four Servant Songs presents the Servant as chosen, Spirit-filled, gentle, and on a mission to the entire world — not just Israel.",
+    fulfillment: "Matthew 12:18–21 applies this directly to Jesus's ministry, specifically His quiet, healing work and withdrawal from conflict.",
+    fulfillmentReference: "Matthew 12:18–21",
+    tags: ["Servant", "Holy Spirit", "Nations", "Ministry"]
+  },
+];
+
+/* ── Connections: Types, Covenants, Themes (31) ─────────────────── */
+const CONNECTIONS = [
+  /* ─── Types & Shadows (15) ─────────────────────────────────────── */
+  {
+    id: 1, category: "type",
+    title: "Adam and Christ",
+    otReference: "Genesis 2–3",  ntReference: "Romans 5:12–21; 1 Corinthians 15:45",
+    description: "Adam is called a 'type of the one who was to come' (Romans 5:14). Adam brought death through disobedience in a garden; Christ brought life through obedience in a garden (Gethsemane). Adam was the first man; Christ is the last Adam.",
+    significance: "The entire human story is structured around two men: in Adam all die, in Christ all are made alive (1 Cor 15:22).",
+    icon: "🌿"
+  },
+  {
+    id: 2, category: "type",
+    title: "Noah's Ark and Salvation",
+    otReference: "Genesis 6–9",  ntReference: "1 Peter 3:20–21; Hebrews 11:7",
+    description: "Noah and his family were saved from divine judgment by entering the ark — the only place of safety. All outside perished. Peter explicitly compares the ark's waters to baptism and salvation.",
+    significance: "The ark is a type of Christ: the only refuge from judgment, sufficient for all who enter.",
+    icon: "🕊️"
+  },
+  {
+    id: 3, category: "type",
+    title: "Isaac: The Willing Sacrifice",
+    otReference: "Genesis 22",  ntReference: "Hebrews 11:17–19; John 3:16",
+    description: "Abraham's 'only son' (of promise), whom he loved, was to be sacrificed on Mount Moriah — the same region as Golgotha. Isaac carried the wood up the mountain. A substitute ram was provided at the last moment. Abraham received him back as 'from the dead' (Hebrews 11:19).",
+    significance: "God did not spare His own Son (Romans 8:32) — a direct echo of Genesis 22:16. Isaac's resurrection foreshadows Christ's.",
+    icon: "🔥"
+  },
+  {
+    id: 4, category: "type",
+    title: "Joseph: Betrayed and Exalted",
+    otReference: "Genesis 37–50",  ntReference: "Acts 7:9–10; John 1:11",
+    description: "Joseph was his father's beloved son, sent to his brothers who rejected and sold him for silver. He was falsely accused, imprisoned, then exalted to the right hand of the ruler — and ultimately saved the very people who rejected him.",
+    significance: "Nearly every detail of Joseph's life mirrors Christ's: betrayal for silver, unjust trial, exaltation, and salvation of his people.",
+    icon: "👑"
+  },
+  {
+    id: 5, category: "type",
+    title: "Moses: The Deliverer",
+    otReference: "Exodus 2–34",  ntReference: "Deuteronomy 18:15; Hebrews 3:1–6",
+    description: "Moses was a mediator between God and Israel, delivered his people from slavery through mighty signs, gave the law, fasted 40 days twice on a mountain, and interceded when God's wrath threatened the nation.",
+    significance: "Jesus is the prophet greater than Moses (Hebrews 3:3), mediating a better covenant and delivering from a greater bondage.",
+    icon: "⛰️"
+  },
+  {
+    id: 6, category: "type",
+    title: "The Passover Lamb",
+    otReference: "Exodus 12",  ntReference: "1 Corinthians 5:7; John 1:29; John 19:36",
+    description: "A lamb without blemish, slaughtered at twilight, its blood on the doorposts causing the angel of death to 'pass over' the household. No bone was to be broken (Exodus 12:46). The whole family ate it in haste with unleavened bread.",
+    significance: "John the Baptist calls Jesus 'the Lamb of God who takes away the sin of the world.' Paul says 'Christ, our Passover lamb, has been sacrificed' (1 Cor 5:7).",
+    icon: "🐑"
+  },
+  {
+    id: 7, category: "type",
+    title: "Manna: Bread from Heaven",
+    otReference: "Exodus 16",  ntReference: "John 6:31–35, 48–51",
+    description: "God sent bread from heaven daily in the wilderness to sustain Israel. Jesus directly applies this to Himself in John 6, declaring Himself the true bread from heaven.",
+    significance: "The manna sustained physical life; Jesus sustains eternal life. 'I am the bread of life; whoever comes to me shall not hunger' (John 6:35).",
+    icon: "🍞"
+  },
+  {
+    id: 8, category: "type",
+    title: "The Bronze Serpent",
+    otReference: "Numbers 21:4–9",  ntReference: "John 3:14–15",
+    description: "Israelites bitten by serpents would live if they looked at a bronze serpent lifted on a pole. Jesus uses this as His own metaphor: 'As Moses lifted up the serpent in the wilderness, so must the Son of Man be lifted up, that whoever believes in him may have eternal life.'",
+    significance: "Looking in faith at the crucified Christ brings healing from the deadly serpent-bite of sin.",
+    icon: "🐍"
+  },
+  {
+    id: 9, category: "type",
+    title: "The Tabernacle",
+    otReference: "Exodus 25–40",  ntReference: "John 1:14; Hebrews 9–10",
+    description: "The Tabernacle was the dwelling of God among His people, with a progression from outer court (sacrifice), to Holy Place (worship), to Holy of Holies (God's presence). Every element — the veil, the ark, the lampstand, the showbread — points to Christ.",
+    significance: "John 1:14 says Jesus 'tabernacled among us.' The veil torn at His death opened the Holy of Holies to all believers (Hebrews 10:19–20).",
+    icon: "🏕️"
+  },
+  {
+    id: 10, category: "type",
+    title: "The High Priest",
+    otReference: "Leviticus 16; Exodus 28",  ntReference: "Hebrews 4:14–5:10; 7:23–28",
+    description: "The High Priest was the sole mediator who entered the Holy of Holies once a year with blood to atone for the people's sins. He bore the names of the twelve tribes on his breastplate.",
+    significance: "Jesus is our great High Priest who entered the true Holy of Holies (heaven) with His own blood, offering a once-for-all atonement (Hebrews 9:12).",
+    icon: "✨"
+  },
+  {
+    id: 11, category: "type",
+    title: "The Day of Atonement",
+    otReference: "Leviticus 16",  ntReference: "Hebrews 9:1–14; 10:1–14",
+    description: "Yom Kippur involved two goats: one slain as a sin offering, its blood sprinkled in the Holy of Holies; one released into the wilderness as the 'scapegoat' bearing the people's sins away. Together they picture full atonement.",
+    significance: "Jesus was both goats: He died as the sacrifice and as our scapegoat bore our sins 'outside the camp' (Hebrews 13:12–13).",
+    icon: "🕯️"
+  },
+  {
+    id: 12, category: "type",
+    title: "Melchizedek: Priest-King",
+    otReference: "Genesis 14:18–20; Psalm 110:4",  ntReference: "Hebrews 5–7",
+    description: "Melchizedek appears suddenly as king of Salem and priest of God Most High, with no recorded genealogy or death. Abraham paid him tithes, establishing his superiority over the Levitical system (which hadn't yet existed).",
+    significance: "Hebrews 7 shows Jesus holds a priesthood greater than Levi's — eternal, based not on ancestry but on the power of an indestructible life.",
+    icon: "⚖️"
+  },
+  {
+    id: 13, category: "type",
+    title: "Jonah: Three Days and Resurrection",
+    otReference: "Jonah 1–2",  ntReference: "Matthew 12:39–41; Luke 11:29–30",
+    description: "Jonah spent three days in the belly of the great fish and was 'resurrected' to fulfil his mission of proclaiming repentance to the Gentiles (Nineveh).",
+    significance: "Jesus called Jonah 'the sign': 'For just as Jonah was three days and three nights in the belly of the great fish, so will the Son of Man be three days and three nights in the heart of the earth' (Matthew 12:40).",
+    icon: "🐋"
+  },
+  {
+    id: 14, category: "type",
+    title: "David: The Shepherd-King",
+    otReference: "1 Samuel 16–2 Samuel 24",  ntReference: "Ezekiel 34:23; John 10:11; Acts 13:22",
+    description: "David was a shepherd from Bethlehem, anointed king, conquered Israel's great enemy Goliath through seemingly weak means, composed the Psalms, and established an eternal dynasty. He was 'a man after God's heart.'",
+    significance: "Jesus is the Son of David, the Good Shepherd who gave His life for the sheep, born in Bethlehem, who defeated the great enemy (death) through apparent weakness.",
+    icon: "🦁"
+  },
+  {
+    id: 15, category: "type",
+    title: "Boaz: The Kinsman-Redeemer",
+    otReference: "Ruth 2–4",  ntReference: "Ephesians 1:7; Galatians 4:4–5; Revelation 5:9",
+    description: "Boaz, a wealthy kinsman, had the right and responsibility to redeem (buy back) the land and marry the widow Ruth. He willingly paid the full price of redemption at the city gate, restoring Ruth's family line.",
+    significance: "Jesus is our kinsman-redeemer: He became human (kin to us), paid the full price of redemption on the cross, and married His bride (the Church) — restoring all that was lost.",
+    icon: "💍"
+  },
+
+  /* ─── Covenants (6) ─────────────────────────────────────────────── */
+  {
+    id: 16, category: "covenant",
+    title: "The Adamic Covenant",
+    otReference: "Genesis 1:28–30; 3:15–19",  ntReference: "Romans 5:12–19; Revelation 22:1–5",
+    description: "God's original covenant of life with Adam: creation mandate (be fruitful, fill, subdue), stewardship of Eden, and the one prohibition. After the Fall, God added the promise of a Redeemer (3:15) and cursed the ground.",
+    significance: "Establishes the problem (sin, death) that the entire Bible addresses, and plants the first seed of redemption.",
+    icon: "🌱"
+  },
+  {
+    id: 17, category: "covenant",
+    title: "The Noahic Covenant",
+    otReference: "Genesis 6:18; 9:8–17",  ntReference: "Isaiah 54:9; 2 Peter 3:5–7",
+    description: "After the Flood, God established an unconditional covenant with all creation: never again to destroy the earth by water. The rainbow is the sign. It covers all flesh, not just believers.",
+    significance: "Shows God's patience and common grace toward all creation, preserving the world until redemption is complete.",
+    icon: "🌈"
+  },
+  {
+    id: 18, category: "covenant",
+    title: "The Abrahamic Covenant",
+    otReference: "Genesis 12; 15; 17; 22",  ntReference: "Galatians 3:6–29; Romans 4",
+    description: "God called Abraham and made three promises: land (Canaan), seed (a nation and ultimately the Messiah), and blessing (to all nations). Confirmed by a covenant ceremony (Genesis 15) where God alone passed through — unconditional.",
+    significance: "Paul shows this covenant was about faith, not law, and that Gentile believers are Abraham's true children through Christ (Galatians 3:29).",
+    icon: "⭐"
+  },
+  {
+    id: 19, category: "covenant",
+    title: "The Mosaic (Sinai) Covenant",
+    otReference: "Exodus 19–24; Deuteronomy",  ntReference: "Galatians 3:19–25; Hebrews 8–9; 2 Corinthians 3",
+    description: "A conditional covenant between God and Israel at Sinai — blessings for obedience, curses for disobedience (Deuteronomy 28). The Law was given as a national constitution and revealed sin's seriousness.",
+    significance: "Paul calls the Law 'our guardian until Christ came' (Galatians 3:24). It was never meant to justify, but to reveal the need for a Saviour.",
+    icon: "📜"
+  },
+  {
+    id: 20, category: "covenant",
+    title: "The Davidic Covenant",
+    otReference: "2 Samuel 7:12–16; Psalm 89; 132",  ntReference: "Luke 1:32–33; Acts 2:29–36; Revelation 22:16",
+    description: "God promised David an eternal dynasty: a son on his throne forever. This goes beyond Solomon, whose kingdom divided and eventually fell, to a greater Son who will reign over all creation eternally.",
+    significance: "Jesus is the fulfillment: born of David's line, He is the eternal King whose kingdom will never end (Luke 1:33).",
+    icon: "👑"
+  },
+  {
+    id: 21, category: "covenant",
+    title: "The New Covenant",
+    otReference: "Jeremiah 31:31–34; Ezekiel 36:26–27",  ntReference: "Luke 22:20; Hebrews 8:6–13; 2 Corinthians 3:6",
+    description: "Promised by Jeremiah ~600 BC: God would write His law on hearts, not stone; would be everyone's God; would forgive sins completely. Ezekiel adds the promise of a new spirit and heart.",
+    significance: "Jesus inaugurated this covenant at the Last Supper: 'This cup is the new covenant in my blood.' Every believer now has direct access to God and the Spirit dwelling within.",
+    icon: "❤️"
+  },
+
+  /* ─── Thematic Threads (10) ─────────────────────────────────────── */
+  {
+    id: 22, category: "theme",
+    title: "The Scarlet Thread: Blood and Redemption",
+    otReference: "Exodus 12:13; Joshua 2:18–21; Leviticus 17:11",  ntReference: "Hebrews 9:22; 1 Peter 1:18–19; Revelation 5:9",
+    description: "From Abel's first animal sacrifice to Rahab's scarlet cord to the blood on the Passover doorpost, a crimson thread runs through scripture: life is in the blood, and blood covers sin. The scarlet cord Rahab hung in her window saved her family just as the Passover blood saved Israel.",
+    significance: "All of it points to the blood of Christ, without which there is no forgiveness (Hebrews 9:22). The whole Bible is stained — and saved — by this thread.",
+    icon: "🔴"
+  },
+  {
+    id: 23, category: "theme",
+    title: "Mountains of God",
+    otReference: "Genesis 22:2; Exodus 19; 2 Samuel 24:18",  ntReference: "Matthew 5:1; Luke 23:33; Acts 1:12",
+    description: "Moriah (Abraham's sacrifice), Sinai (the Law), Zion (God's city), Carmel (Elijah's fire), the Sermon on the Mount, Calvary, and the Mount of Olives — great turning points in redemptive history happen on mountains.",
+    significance: "Mountains are where heaven meets earth — where God breaks through to humanity. Calvary is the mountain where the meeting becomes permanent.",
+    icon: "⛰️"
+  },
+  {
+    id: 24, category: "theme",
+    title: "Wilderness and Testing",
+    otReference: "Genesis 3; Exodus 16; 1 Kings 19:4",  ntReference: "Matthew 4:1–11; Mark 1:12–13; Hebrews 4:15",
+    description: "The desert is where faith is tested: Adam in the garden, Israel for 40 years, Elijah fleeing Jezebel, and finally Jesus for 40 days. Each encounter with Satan or suffering in the wilderness reveals what is in the heart.",
+    significance: "Where Israel failed in the wilderness (Deuteronomy 8:2), Jesus succeeded — becoming the obedient Son who went before us.",
+    icon: "🏜️"
+  },
+  {
+    id: 25, category: "theme",
+    title: "Bread and Living Sustenance",
+    otReference: "Genesis 14:18; Exodus 16; Leviticus 24:5–9",  ntReference: "John 6:35; Matthew 26:26; Revelation 2:17",
+    description: "Melchizedek brings bread and wine to Abraham; manna falls in the wilderness; showbread stays on the golden table in the Tabernacle. Bread is always a picture of divine provision and presence.",
+    significance: "Jesus is 'the bread of life' who feeds the multitudes and gives His own body as the ultimate sustenance at the Last Supper.",
+    icon: "🍞"
+  },
+  {
+    id: 26, category: "theme",
+    title: "Light Against Darkness",
+    otReference: "Genesis 1:3; Exodus 13:21; Numbers 6:25",  ntReference: "John 1:4–5; John 8:12; 2 Corinthians 4:6; Revelation 22:5",
+    description: "God's first creation act was light (Genesis 1:3). A pillar of fire guided Israel. The Temple's lampstand burned continuously. Isaiah promised 'the people walking in darkness have seen a great light' (Isaiah 9:2).",
+    significance: "Jesus is 'the light of the world' (John 8:12) — the one in whom no darkness exists, and in the New Creation there will be no sun, for He is its light (Revelation 22:5).",
+    icon: "💡"
+  },
+  {
+    id: 27, category: "theme",
+    title: "Water and the Spirit",
+    otReference: "Genesis 1:2; Exodus 14; Numbers 20:8",  ntReference: "John 3:5; John 7:38; Acts 2:1–4; Revelation 22:1",
+    description: "The Spirit hovers over water at creation. The Red Sea crossing is a baptism into Moses (1 Cor 10:2). Ezekiel's river flows from the Temple (Ezekiel 47). John baptises in water, pointing to the Spirit-baptism of Jesus.",
+    significance: "Water consistently symbolises cleansing, new beginnings, and the Spirit's work. The river of the water of life in Revelation (22:1) flows from the throne — the story ends where it began, with Spirit and water.",
+    icon: "💧"
+  },
+  {
+    id: 28, category: "theme",
+    title: "The Faithful Remnant",
+    otReference: "Genesis 7:1; 1 Kings 19:18; Isaiah 10:20–21",  ntReference: "Romans 9:27; 11:5; Revelation 7:4",
+    description: "In every generation of apostasy, God preserves a remnant: Noah's family of eight, the 7,000 in Elijah's day who had not bowed to Baal, the returned exiles, the disciples who fled, the 144,000 in Revelation.",
+    significance: "The remnant principle shows that God's purposes can never be defeated. When the majority falls away, He keeps His promises through a preserved few.",
+    icon: "🕊️"
+  },
+  {
+    id: 29, category: "theme",
+    title: "The Shepherd and the Flock",
+    otReference: "Genesis 4:2; Psalm 23; Ezekiel 34",  ntReference: "John 10:11–18; Hebrews 13:20; Revelation 7:17",
+    description: "Abel was a shepherd; Abraham, Isaac, Jacob, Moses, and David were all shepherds before their callings. Psalm 23 calls God 'my shepherd.' Ezekiel 34 condemns Israel's false shepherds and promises God Himself will shepherd His flock.",
+    significance: "Jesus is 'the good shepherd' who lays down His life for the sheep — fulfilling Ezekiel's promise that God would come Himself as shepherd.",
+    icon: "🐑"
+  },
+  {
+    id: 30, category: "theme",
+    title: "The Temple: God Dwelling with Humanity",
+    otReference: "Genesis 2:8; Exodus 25:8; 1 Kings 6",  ntReference: "John 1:14; John 2:19–21; 1 Corinthians 3:16; Revelation 21:22",
+    description: "Eden was the original sanctuary where God walked with man. The Tabernacle and Temple formalised this presence. Jesus's body is the Temple (John 2:21). Believers are now the Temple (1 Cor 3:16). In the New Jerusalem there is no temple — God Himself is the Temple.",
+    significance: "The Bible's story is God coming to dwell with humanity: Eden → Tabernacle → Temple → Jesus → Church → New Jerusalem.",
+    icon: "🏛️"
+  },
+  {
+    id: 31, category: "theme",
+    title: "The New Creation",
+    otReference: "Genesis 1–2; Isaiah 65:17–25; Ezekiel 36:33–36",  ntReference: "2 Corinthians 5:17; Romans 8:19–23; Revelation 21–22",
+    description: "The OT prophets envision a restored creation: no more thorns, wolf and lamb at peace, tears wiped away (Isaiah 25:8; 65:25). Paul says all creation 'groans' awaiting its redemption. Revelation 21–22 pictures the garden-city: Eden restored and glorified.",
+    significance: "The last chapter of the Bible echoes the first: tree of life, river of life, God walking with His people. The New Creation shows that God's original intention was never abandoned.",
+    icon: "🌍"
+  },
+];
+
+/* ── Timeline Events ─────────────────────────────────────────────── */
+const TIMELINE_EVENTS = [
+  { id:1,  title:"Creation",               year:-4000, era:"Creation",           scripture:"Genesis 1–2",     description:"God creates the heavens, earth, and humanity in six days. Adam and Eve dwell in the Garden of Eden.",                             significance:"The foundation of all reality; establishes the Creator-creature relationship." },
+  { id:2,  title:"The Fall",               year:-3970, era:"Creation",           scripture:"Genesis 3",       description:"Adam and Eve disobey God, eating the forbidden fruit. Sin and death enter creation. God promises a Redeemer (3:15).",         significance:"The wound that the rest of the Bible heals." },
+  { id:3,  title:"Cain Murders Abel",      year:-3900, era:"Creation",           scripture:"Genesis 4",       description:"The first murder: Cain kills his brother Abel out of jealousy. God places a mark on Cain.",                                     significance:"Sin's spread in the first generation; Abel's blood cries out foreshadowing the Lamb." },
+  { id:4,  title:"Enoch Walks with God",   year:-3378, era:"Creation",           scripture:"Genesis 5:21–24", description:"Enoch walked with God for 365 years and 'was not, for God took him' — he never died.",                                         significance:"A preview of resurrection and translation; Hebrews 11:5." },
+  { id:5,  title:"Noah and the Flood",     year:-2348, era:"Patriarchs",         scripture:"Genesis 6–9",     description:"Global flood judges humanity's wickedness. Noah, his family, and animals are saved in the ark. The rainbow covenant is given.", significance:"Judgment and salvation; a type of baptism (1 Peter 3:20–21) and eschatological judgment." },
+  { id:6,  title:"Tower of Babel",         year:-2242, era:"Patriarchs",         scripture:"Genesis 11:1–9",  description:"Humanity unites to build a tower to heaven. God confuses their language and scatters them across the earth.",                  significance:"Origin of the nations; reversed at Pentecost (Acts 2) when all hear in their own language." },
+  { id:7,  title:"Abraham's Call",         year:-2000, era:"Patriarchs",         scripture:"Genesis 12:1–3",  description:"God calls Abram from Ur to leave for a land he would be shown. God makes three promises: land, seed, and blessing.",           significance:"The pivot of the OT; the Abrahamic covenant drives the rest of the biblical story." },
+  { id:8,  title:"Sodom and Gomorrah",     year:-1900, era:"Patriarchs",         scripture:"Genesis 19",      description:"God destroys Sodom and Gomorrah with fire and brimstone for their wickedness. Lot is rescued.",                                significance:"A warning of final judgment; Jude 7 calls it 'an example of eternal fire.'" },
+  { id:9,  title:"Isaac Born & Offered",   year:-1900, era:"Patriarchs",         scripture:"Genesis 21–22",   description:"The child of promise is born to 100-year-old Abraham and 90-year-old Sarah. Abraham then offers Isaac on Moriah.",              significance:"Isaac's 'resurrection' is the greatest OT preview of Christ's resurrection (Hebrews 11:17–19)." },
+  { id:10, title:"Jacob and the 12 Tribes",year:-1800, era:"Patriarchs",         scripture:"Genesis 28–50",   description:"Jacob fathers twelve sons who become the twelve tribes of Israel. He wrestles with God and is renamed Israel.",                 significance:"The twelve tribes are the nation through which the Messiah will come." },
+  { id:11, title:"Joseph in Egypt",        year:-1700, era:"Patriarchs",         scripture:"Genesis 37–50",   description:"Joseph is sold by his brothers, becomes Pharaoh's right hand, and saves Egypt and his family from famine.",                    significance:"Greatest OT type of Christ: betrayed, exalted, brings salvation to his people." },
+  { id:12, title:"Moses Born",             year:-1526, era:"Egypt & Exodus",     scripture:"Exodus 2",        description:"Moses is born to Levite parents during Pharaoh's genocide of Hebrew boys. He is hidden in a basket on the Nile.",              significance:"Foreshadows Jesus's infancy: a powerful king tries to kill the deliverer-child." },
+  { id:13, title:"The Burning Bush",       year:-1446, era:"Egypt & Exodus",     scripture:"Exodus 3",        description:"God appears to Moses in a burning bush and reveals His name: I AM. Moses is commissioned to deliver Israel.",                  significance:"The first full revelation of God's covenant name (YHWH); Jesus will claim 'I AM' in John's Gospel." },
+  { id:14, title:"The Exodus",             year:-1446, era:"Egypt & Exodus",     scripture:"Exodus 12–15",    description:"Ten plagues culminate in the Passover. Israel escapes Egypt. The Red Sea parts; Israel crosses on dry ground.",                significance:"The defining redemption event of the OT; a type of salvation from sin's bondage." },
+  { id:15, title:"Law Given at Sinai",     year:-1446, era:"Egypt & Exodus",     scripture:"Exodus 19–20",    description:"God descends on Mount Sinai in fire and smoke. He gives Moses the Ten Commandments and the whole Mosaic Law.",                 significance:"The Mosaic Covenant; reveals sin's seriousness and points to the need for Christ." },
+  { id:16, title:"Tabernacle Constructed", year:-1445, era:"Egypt & Exodus",     scripture:"Exodus 25–40",    description:"God gives detailed instructions for the portable sanctuary. The glory cloud fills the completed Tabernacle.",                  significance:"God dwelling among His people; every element foreshadows Christ." },
+  { id:17, title:"Israel Enters Canaan",   year:-1406, era:"Judges",             scripture:"Joshua 3–4",      description:"After 40 years in the wilderness, Israel crosses the Jordan under Joshua and begins to take the Promised Land.",              significance:"Joshua (same name as Jesus in Hebrew) leads Israel into rest — a picture of Christ." },
+  { id:18, title:"Period of the Judges",   year:-1380, era:"Judges",             scripture:"Judges 1–21",     description:"A cycle of apostasy, oppression, crying out, and deliverance through judges. 'Everyone did what was right in their own eyes.'", significance:"Shows human inability to keep the covenant; points to the need for an eternal King." },
+  { id:19, title:"Ruth and Boaz",          year:-1100, era:"Judges",             scripture:"Ruth 1–4",        description:"Ruth, a Moabite widow, finds kinsman-redeemer Boaz in Bethlehem. They marry and become great-grandparents of David.",           significance:"Greatest OT picture of redemption; Boaz is a type of Christ the kinsman-redeemer." },
+  { id:20, title:"Samuel and Saul",        year:-1050, era:"United Kingdom",     scripture:"1 Samuel 8–15",   description:"Israel demands a king. God gives them Saul, a tall man from Benjamin. He disobeys and is rejected by God.",                   significance:"Human kingship fails; it takes a man after God's own heart to bring peace." },
+  { id:21, title:"David Anointed King",    year:-1010, era:"United Kingdom",     scripture:"1 Samuel 16; 2 Samuel 2–5", description:"David the shepherd boy is anointed by Samuel. After years of exile, he becomes king over all Israel. He conquers Jerusalem.", significance:"The Davidic covenant (2 Samuel 7) establishes the messianic lineage." },
+  { id:22, title:"Solomon's Temple Built", year:-966,  era:"United Kingdom",     scripture:"1 Kings 6–8",     description:"Solomon builds the Temple in Jerusalem over seven years. The glory of God fills it at the dedication.",                          significance:"The permanent dwelling of God's presence; points to the ultimate temple — Jesus and the New Jerusalem." },
+  { id:23, title:"Kingdom Divides",        year:-930,  era:"Divided Kingdom",    scripture:"1 Kings 12",      description:"After Solomon's death, the kingdom splits: Israel (10 northern tribes) and Judah (2 southern tribes). Jeroboam leads the north into idolatry.", significance:"The beginning of the long road to exile; the prophetic period intensifies." },
+  { id:24, title:"Elijah and the Prophets",year:-860,  era:"Divided Kingdom",    scripture:"1 Kings 17–19; 2 Kings 1–2", description:"Elijah confronts the Baal-worshipping king Ahab. Fire falls at Carmel. He is taken to heaven in a chariot of fire.", significance:"Elijah is the promised forerunner of the Messiah (Malachi 4:5); his 'return' is fulfilled in John the Baptist." },
+  { id:25, title:"Isaiah's Ministry",      year:-740,  era:"Divided Kingdom",    scripture:"Isaiah 1–66",     description:"Isaiah prophesies for 60 years under four kings. He sees the throne of God and gives the most detailed messianic prophecies in the OT.", significance:"Isaiah 53 describes the suffering servant with such precision it has been called 'the fifth Gospel.'" },
+  { id:26, title:"Northern Kingdom Falls", year:-722,  era:"Divided Kingdom",    scripture:"2 Kings 17",      description:"Assyria under Shalmaneser V destroys Samaria. The ten northern tribes are deported and scattered — the 'lost tribes of Israel.'", significance:"Judgment on persistent idolatry; the ten tribes are largely absorbed into the nations." },
+  { id:27, title:"Josiah's Reformation",   year:-621,  era:"Divided Kingdom",    scripture:"2 Kings 22–23",   description:"Young King Josiah discovers the Book of the Law. He tears his robes, cleanses the Temple, and leads the greatest revival in Judah's history.", significance:"The last great revival before the Babylonian exile; shows that even revival cannot permanently reverse the covenant curse." },
+  { id:28, title:"Babylon Conquers Judah", year:-605,  era:"Exile",              scripture:"Daniel 1; 2 Kings 24–25", description:"Nebuchadnezzar defeats Judah in three waves (605, 597, 586 BC). Jerusalem and the Temple are destroyed. The people are exiled to Babylon.", significance:"The Davidic throne appears extinguished — making the messianic promises even more miraculous." },
+  { id:29, title:"Daniel in Babylon",      year:-605,  era:"Exile",              scripture:"Daniel 1–12",     description:"Daniel and friends remain faithful in exile. Daniel interprets dreams and receives visions of four world empires and the Son of Man.", significance:"Daniel 9:25–26 gives the precise timetable for the Messiah's coming and death." },
+  { id:30, title:"Ezekiel's Visions",      year:-593,  era:"Exile",              scripture:"Ezekiel 1–48",    description:"Ezekiel prophesies to the exiles. He sees the glory departing the Temple, the valley of dry bones, and the future Temple.",   significance:"Ezekiel 37 (dry bones) and 36:26–27 (new heart and spirit) point to the New Covenant and resurrection." },
+  { id:31, title:"Cyrus Decrees Return",   year:-538,  era:"Return",             scripture:"Ezra 1:1–4; Isaiah 44:28", description:"Persian King Cyrus issues a decree allowing the Jews to return to Israel and rebuild the Temple — named by Isaiah 150 years earlier!", significance:"Confirms the precision of biblical prophecy; the first wave returns under Zerubbabel." },
+  { id:32, title:"Temple Rebuilt",         year:-516,  era:"Return",             scripture:"Ezra 3–6; Haggai; Zechariah", description:"After opposition and delay, the Second Temple is completed under Zerubbabel. The older priests weep, remembering Solomon's glory.", significance:"Haggai 2:9 promises 'the glory of this latter house shall be greater' — fulfilled when Jesus enters it." },
+  { id:33, title:"Ezra and Nehemiah",      year:-458,  era:"Return",             scripture:"Ezra 7–10; Nehemiah 1–13", description:"Ezra leads a spiritual revival; Nehemiah rebuilds Jerusalem's walls in 52 days despite opposition.",                    significance:"The decree of Nehemiah 2 is the starting point for Daniel's 70-weeks calculation." },
+  { id:34, title:"Malachi — Last Prophet", year:-430,  era:"Return",             scripture:"Malachi 1–4",     description:"The last OT prophet. Malachi rebukes Israel's half-hearted worship and promises a forerunner before 'the great day of the LORD.'", significance:"Closes the OT. After this, 400 years of prophetic silence before John the Baptist's voice." },
+  { id:35, title:"400 Years of Silence",   year:-430,  era:"Intertestamental",   scripture:"Malachi 4:5–6",   description:"No new prophets arise. Israel suffers under Greek and then Roman rule. The Pharisees and Sadducees emerge.",                      significance:"The silence intensifies expectation for the Messiah. The world stage is set: Roman peace, Greek language, Jewish diaspora." },
+  { id:36, title:"Birth of John the Baptist",year:-5, era:"New Testament",       scripture:"Luke 1:5–25, 57–80", description:"Gabriel announces to Zechariah that his barren wife Elizabeth will bear a son named John — the forerunner of the Lord.",       significance:"Breaks the 400-year silence; the final OT-style prophet who bridges the two Testaments." },
+  { id:37, title:"Birth of Jesus",         year:-4,   era:"New Testament",       scripture:"Luke 2:1–20; Matthew 1:18–2:23", description:"Jesus is born in Bethlehem to Mary, a virgin, during the census of Augustus. Angels announce to shepherds; Magi bring gifts.", significance:"The Incarnation: God becomes man. The Word made flesh (John 1:14)." },
+  { id:38, title:"Baptism of Jesus",       year:27,   era:"New Testament",       scripture:"Matthew 3:13–17; Mark 1:9–11", description:"Jesus is baptised by John in the Jordan. The Spirit descends as a dove; the Father speaks: 'This is my beloved Son.'",  significance:"The inauguration of Jesus's ministry; the Trinity is revealed; fulfils Isaiah 42:1." },
+  { id:39, title:"Temptation in the Desert",year:27,  era:"New Testament",       scripture:"Matthew 4:1–11",  description:"The Spirit leads Jesus into the wilderness for 40 days. Satan tests Him three times; Jesus rebuffs each with Scripture.",            significance:"Where Israel failed 40 years in the wilderness, the Second Adam succeeds." },
+  { id:40, title:"Sermon on the Mount",    year:28,   era:"New Testament",       scripture:"Matthew 5–7",     description:"Jesus delivers the magna carta of the Kingdom of God: Beatitudes, deeper law, prayer, and the two ways.",                        significance:"Jesus interprets the Law from the inside — as the New Moses giving a new Torah." },
+  { id:41, title:"Triumphal Entry",        year:30,   era:"New Testament",       scripture:"Matthew 21:1–11; Zechariah 9:9", description:"Jesus enters Jerusalem on a donkey to crowds shouting Hosanna. Palm branches are laid in His path.",            significance:"Fulfils Zechariah 9:9 precisely; announces His Kingship." },
+  { id:42, title:"The Last Supper",        year:30,   era:"New Testament",       scripture:"Luke 22:7–20; 1 Corinthians 11:23–26", description:"Jesus eats the Passover with His disciples. He institutes the Lord's Supper, inaugurating the New Covenant with His blood.", significance:"The Passover Lamb and the New Covenant come together in one meal." },
+  { id:43, title:"Crucifixion",            year:30,   era:"New Testament",       scripture:"John 19; Isaiah 53; Psalm 22", description:"Jesus is crucified at Golgotha. The veil of the Temple tears. Darkness for three hours. 'It is finished.'",          significance:"The Suffering Servant prophecy (Isaiah 53) fulfilled in every detail; sins atoned for." },
+  { id:44, title:"Resurrection",           year:30,   era:"New Testament",       scripture:"Matthew 28; 1 Corinthians 15:3–8", description:"On the third day Jesus rises bodily from the tomb. He appears to Mary, the disciples, and over 500 people.",      significance:"Vindicates Jesus's claims, defeats death, and guarantees the resurrection of believers." },
+  { id:45, title:"Ascension",              year:30,   era:"New Testament",       scripture:"Acts 1:9–11; Psalm 110:1", description:"Forty days after the resurrection, Jesus ascends bodily into heaven before witnesses.",                                    significance:"Takes His seat at the Father's right hand (Psalm 110:1); intercedes for believers." },
+  { id:46, title:"Pentecost",              year:30,   era:"Early Church",        scripture:"Acts 2; Joel 2:28–32", description:"The Holy Spirit descends on 120 disciples with fire and wind. 3,000 are baptised. The Church is born.",                    significance:"Reversal of Babel; the promised Spirit poured out; Church age begins." },
+  { id:47, title:"Paul's Conversion",      year:33,   era:"Early Church",        scripture:"Acts 9:1–19",     description:"Saul of Tarsus, persecutor of Christians, is blinded by the risen Christ on the road to Damascus and converts.",             significance:"The most dramatic conversion in history; Paul becomes the apostle to the Gentiles." },
+  { id:48, title:"Jerusalem Destroyed",    year:70,   era:"Early Church",        scripture:"Luke 21:20–24; Matthew 24:2", description:"Roman General Titus besieges and destroys Jerusalem and the Temple, as Jesus predicted in precise detail.",          significance:"Fulfils Jesus's prophecy; the Mosaic age ends; Jewish worship is radically altered." },
+  { id:49, title:"Revelation Written",     year:95,   era:"Early Church",        scripture:"Revelation 1:9",  description:"The aged apostle John, exiled on Patmos, receives the final vision — the Revelation of Jesus Christ.",                        significance:"Completes the biblical canon; shows the triumph of Christ and the New Creation." },
+];
+
+/* ── Timeline Eras ───────────────────────────────────────────────── */
+const TIMELINE_ERAS = [
+  { name:"Creation",        start:-4000, end:-2350, color:"#2d6a4f" },
+  { name:"Patriarchs",      start:-2350, end:-1446, color:"#8a6f3c" },
+  { name:"Egypt & Exodus",  start:-1446, end:-1400, color:"#c0392b" },
+  { name:"Judges",          start:-1400, end:-1050, color:"#6c3483" },
+  { name:"United Kingdom",  start:-1050, end:-930,  color:"#d4a843" },
+  { name:"Divided Kingdom", start:-930,  end:-586,  color:"#2874a6" },
+  { name:"Exile",           start:-605,  end:-538,  color:"#717d7e" },
+  { name:"Return",          start:-538,  end:-430,  color:"#1a8a5a" },
+  { name:"Intertestamental",start:-430,  end:-5,    color:"#4a4a4a" },
+  { name:"New Testament",   start:-5,    end:33,    color:"#c0392b" },
+  { name:"Early Church",    start:33,    end:100,   color:"#8e44ad" },
+];
+
+/* ── Genealogy Data ──────────────────────────────────────────────── */
+// Pre-David ancestry shared by both lines
+const ANCESTRY_PRE_DAVID = [
+  { id:"adam",        name:"Adam",        dates:"~4000 BC",   type:"patriarch", meaning:"Man / Earth",           keyScripture:"Genesis 2:7",      bio:"The first human being, created directly by God from the dust of the ground. Father of all humanity, and the first to receive the promise of a Redeemer (Genesis 3:15)." },
+  { id:"seth",        name:"Seth",        dates:"~3870 BC",   type:"patriarch", meaning:"Appointed",             keyScripture:"Genesis 4:25",     bio:"Born to Adam and Eve as a replacement for Abel. Through Seth the godly line continued that would ultimately lead to the Messiah." },
+  { id:"enosh",       name:"Enosh",       dates:"~3765 BC",   type:"patriarch", meaning:"Mortal man",            keyScripture:"Genesis 4:26",     bio:"Son of Seth. In his day, people 'began to call on the name of the LORD' — the first recorded public worship." },
+  { id:"kenan",       name:"Kenan",       dates:"~3675 BC",   type:"patriarch", meaning:"Sorrow / possession",   keyScripture:"Genesis 5:9",      bio:"Son of Enosh. Part of the antediluvian patriarchal line, lived 910 years." },
+  { id:"mahalalel",   name:"Mahalalel",   dates:"~3605 BC",   type:"patriarch", meaning:"Praise of God",         keyScripture:"Genesis 5:12",     bio:"Son of Kenan, lived 895 years. His name contains a testimony to God's glory." },
+  { id:"jared",       name:"Jared",       dates:"~3540 BC",   type:"patriarch", meaning:"Descent",               keyScripture:"Genesis 5:15",     bio:"Son of Mahalalel, lived 962 years — the second-longest lifespan. Father of the remarkable Enoch." },
+  { id:"enoch",       name:"Enoch",       dates:"~3378 BC",   type:"patriarch", meaning:"Dedicated / trained",   keyScripture:"Genesis 5:21–24",  bio:"Son of Jared, he walked with God for 300 years and 'was not, for God took him' — he never died. A foreshadowing of the resurrection and rapture." },
+  { id:"methuselah",  name:"Methuselah",  dates:"~3313 BC",   type:"patriarch", meaning:"His death shall send",  keyScripture:"Genesis 5:25",     bio:"Son of Enoch, the longest-lived person in the Bible at 969 years. His name prophetically means 'when he dies it shall be sent' — the flood came the year he died." },
+  { id:"lamech",      name:"Lamech",      dates:"~3126 BC",   type:"patriarch", meaning:"Powerful / destroyer",  keyScripture:"Genesis 5:28–29",  bio:"Son of Methuselah. He named his son Noah saying 'This one will comfort us in our work and in the toil of our hands.'" },
+  { id:"noah",        name:"Noah",        dates:"~2944 BC",   type:"patriarch", meaning:"Rest / comfort",        keyScripture:"Genesis 6:8",      bio:"Found grace in God's eyes in a thoroughly corrupt generation. Built the ark, survived the flood with his family, and received the Noahic Covenant." },
+  { id:"shem",        name:"Shem",        dates:"~2446 BC",   type:"patriarch", meaning:"Name / renown",         keyScripture:"Genesis 9:26",     bio:"One of Noah's three sons; Noah blessed him specially: 'Blessed be the LORD, the God of Shem.' The Semitic peoples trace their origin to him." },
+  { id:"arphaxad",    name:"Arphaxad",    dates:"~2346 BC",   type:"patriarch", meaning:"Boundary of Chaldea",   keyScripture:"Genesis 11:10",    bio:"Son of Shem, born two years after the flood. The line of Abraham runs through him." },
+  { id:"shelah",      name:"Shelah",      dates:"~2311 BC",   type:"patriarch", meaning:"Petition / sprout",     keyScripture:"Genesis 11:12",    bio:"Son of Arphaxad (or Cainan). Part of the Shemitic line leading toward Abraham." },
+  { id:"eber",        name:"Eber",        dates:"~2281 BC",   type:"patriarch", meaning:"One who crosses over",  keyScripture:"Genesis 11:14",    bio:"Son of Shelah. The name 'Hebrew' is derived from Eber. He is the ancestor of the Hebrew people." },
+  { id:"peleg",       name:"Peleg",       dates:"~2247 BC",   type:"patriarch", meaning:"Division",              keyScripture:"Genesis 11:16",    bio:"Son of Eber. 'In his days the earth was divided' — likely referring to the Tower of Babel and dispersion of nations (Genesis 11:8)." },
+  { id:"reu",         name:"Reu",         dates:"~2217 BC",   type:"patriarch", meaning:"Friend / shepherd",     keyScripture:"Genesis 11:18",    bio:"Son of Peleg. Part of the ancestral chain from Noah to Abraham in the post-Babel period." },
+  { id:"serug",       name:"Serug",       dates:"~2185 BC",   type:"patriarch", meaning:"Intertwined / strong",  keyScripture:"Genesis 11:20",    bio:"Son of Reu. Great-grandfather of Abraham. Serug is associated with the city of Sarugi near Haran." },
+  { id:"nahor",       name:"Nahor",       dates:"~2155 BC",   type:"patriarch", meaning:"Snorting",              keyScripture:"Genesis 11:22",    bio:"Son of Serug. Grandfather of Abraham and Nahor (who married Milcah). The family lived in Ur of the Chaldeans." },
+  { id:"terah",       name:"Terah",       dates:"~2126 BC",   type:"patriarch", meaning:"Wandering",             keyScripture:"Genesis 11:26",    bio:"Father of Abraham, Nahor, and Haran. He left Ur bound for Canaan but settled in Haran, where he died." },
+  { id:"abraham",     name:"Abraham",     dates:"~2000 BC",   type:"patriarch", meaning:"Father of multitudes",  keyScripture:"Genesis 12:1–3",   bio:"Father of the faith, called from Ur to Canaan. God made the foundational Abrahamic Covenant with him — land, seed, and blessing. His faith was counted as righteousness (Romans 4:3)." },
+  { id:"isaac",       name:"Isaac",       dates:"~1900 BC",   type:"patriarch", meaning:"He laughs",             keyScripture:"Genesis 22",       bio:"The child of promise, born when Abraham was 100 and Sarah was 90. Offered on Mount Moriah by his father, then received back 'as from the dead' — the greatest OT type of Christ's death and resurrection." },
+  { id:"jacob",       name:"Jacob",       dates:"~1840 BC",   type:"patriarch", meaning:"He grasps the heel",    keyScripture:"Genesis 32:28",    bio:"Son of Isaac, twin of Esau. He wrestled with God and was renamed Israel. His twelve sons became the twelve tribes. He prophesied that the sceptre would stay with Judah (49:10)." },
+  { id:"judah",       name:"Judah",       dates:"~1800 BC",   type:"patriarch", meaning:"Praise",                keyScripture:"Genesis 49:8–10",  bio:"Fourth son of Jacob, his tribe became the royal tribe. Judah acknowledged his sin in the Tamar incident, showing growth of character. His father prophesied the Messiah would come from him." },
+  { id:"perez",       name:"Perez",       dates:"~1780 BC",   type:"patriarch", meaning:"Breach / breaking out", keyScripture:"Genesis 38:29",    bio:"Son of Judah and Tamar, born in dramatic and scandalous circumstances — Tamar disguised herself as a prostitute to preserve the family line. Perez 'broke out' first in an unexpected twin birth." },
+  { id:"hezron",      name:"Hezron",      dates:"~1750 BC",   type:"ancestor",  meaning:"Enclosure / garden",    keyScripture:"Ruth 4:18",        bio:"Son of Perez. His family settled in Egypt with Jacob's household. A clan chief of Judah." },
+  { id:"ram",         name:"Ram",         dates:"~1720 BC",   type:"ancestor",  meaning:"High / exalted",        keyScripture:"Ruth 4:19",        bio:"Son of Hezron. An ancestor of David, listed in both Matthew and Luke's genealogies." },
+  { id:"amminadab",   name:"Amminadab",   dates:"~1690 BC",   type:"ancestor",  meaning:"My people are willing", keyScripture:"Ruth 4:19",        bio:"Son of Ram. His daughter Elisheba married Aaron (Exodus 6:23), connecting the royal and priestly lines." },
+  { id:"nahshon",     name:"Nahshon",     dates:"~1460 BC",   type:"ancestor",  meaning:"Enchanter / oracle",    keyScripture:"Numbers 1:7",      bio:"Son of Amminadab. Commander of the tribe of Judah in the wilderness. According to Jewish tradition, he walked into the Red Sea first before it parted." },
+  { id:"salmon",      name:"Salmon",      dates:"~1400 BC",   type:"ancestor",  meaning:"Peaceful",              keyScripture:"Ruth 4:20–21",     bio:"Son of Nahshon. He married Rahab the former prostitute of Jericho — one of the women Matthew names in Jesus's genealogy." },
+  { id:"boaz",        name:"Boaz",        dates:"~1100 BC",   type:"ancestor",  meaning:"In him is strength",    keyScripture:"Ruth 2–4",         bio:"Son of Salmon and Rahab, a wealthy and honourable man from Bethlehem. He redeemed Ruth and married her, becoming a beautiful type of Christ the kinsman-redeemer." },
+  { id:"obed",        name:"Obed",        dates:"~1080 BC",   type:"ancestor",  meaning:"Serving / worshipping", keyScripture:"Ruth 4:17",        bio:"Son of Boaz and Ruth, the Moabite. His birth brought great joy to Naomi. He is the grandfather of David." },
+  { id:"jesse",       name:"Jesse",       dates:"~1055 BC",   type:"ancestor",  meaning:"My husband / exists",   keyScripture:"1 Samuel 16:1",    bio:"Son of Obed, father of eight sons. David was the youngest. Isaiah prophesied a 'shoot from the stump of Jesse' (Isaiah 11:1) — the Messiah." },
+  { id:"david",       name:"David",       dates:"~1040–970 BC", type:"king",   meaning:"Beloved",               keyScripture:"2 Samuel 7:12–16", bio:"Shepherd, poet, warrior, and king of Israel. A man after God's own heart (Acts 13:22) despite great failures. God made the Davidic Covenant with him: an eternal throne. The Messianic line runs through him in two streams — through Solomon (Joseph's legal line) and through Nathan (Mary's biological line)." },
+];
+
+// Joseph's legal line — David → Solomon → ... → Joseph
+const JOSEPH_LINE_POST_DAVID = [
+  { id:"solomon",    name:"Solomon",    dates:"~970–930 BC", type:"king",    meaning:"Peace",              keyScripture:"1 Kings 3; 6",      bio:"David's son, the wisest man who ever lived. Built the first Temple. His wisdom and wealth were legendary. Yet he turned away in old age through his many foreign wives." },
+  { id:"rehoboam",   name:"Rehoboam",  dates:"~930–913 BC", type:"king",    meaning:"Enlarger of the people",keyScripture:"1 Kings 12",      bio:"Solomon's son whose foolish pride split the kingdom in two." },
+  { id:"abijah",     name:"Abijah",    dates:"~913–911 BC", type:"king",    meaning:"My father is the LORD",keyScripture:"2 Chronicles 13",   bio:"Son of Rehoboam. Defeated Jeroboam militarily but did not fully follow the LORD." },
+  { id:"asa",        name:"Asa",       dates:"~911–870 BC", type:"king",    meaning:"Healer",              keyScripture:"1 Kings 15:11",     bio:"Son of Abijah. One of the good kings of Judah; removed the idols and relied on God — until his later years when he relied on Syria instead." },
+  { id:"jehoshaphat",name:"Jehoshaphat",dates:"~870–848 BC",type:"king",    meaning:"The LORD judges",     keyScripture:"2 Chronicles 20",   bio:"Son of Asa. A godly king who set up judges throughout Judah and prayed a famous prayer of dependence when surrounded by enemies." },
+  { id:"joram_j",    name:"Joram",     dates:"~848–841 BC", type:"king",    meaning:"The LORD exalts",     keyScripture:"2 Kings 8:16–24",   bio:"Son of Jehoshaphat. Walked in the ways of the kings of Israel, doing what was evil. His wife was a daughter of Ahab." },
+  { id:"uzziah",     name:"Uzziah",    dates:"~792–740 BC", type:"king",    meaning:"My strength is the LORD",keyScripture:"2 Chronicles 26", bio:"Also called Azariah. A powerful king who won great victories, until pride led him to burn incense in the Temple. He was struck with leprosy until his death." },
+  { id:"jotham",     name:"Jotham",    dates:"~740–732 BC", type:"king",    meaning:"The LORD is perfect",  keyScripture:"2 Kings 15:32–38",  bio:"Son of Uzziah. A good king who built the upper gate of the Temple and strengthened Judah." },
+  { id:"ahaz",       name:"Ahaz",      dates:"~732–716 BC", type:"king",    meaning:"He has held",          keyScripture:"Isaiah 7:14",       bio:"One of Judah's worst kings. Sacrificed his children to Molech and replaced the Temple altar with a Syrian design. Isaiah gave him the Immanuel sign during his reign." },
+  { id:"hezekiah",   name:"Hezekiah",  dates:"~716–687 BC", type:"king",    meaning:"The LORD strengthens", keyScripture:"2 Kings 18–20",     bio:"One of Judah's greatest kings. He destroyed the high places, purified the Temple, and trusted God when Sennacherib surrounded Jerusalem with 185,000 troops." },
+  { id:"manasseh",   name:"Manasseh",  dates:"~687–643 BC", type:"king",    meaning:"Causing to forget",    keyScripture:"2 Chronicles 33",   bio:"Hezekiah's son and the longest-reigning king (55 years), but also the most wicked. He reversed every reform. Later taken captive to Babylon, he repented remarkably." },
+  { id:"amon",       name:"Amon",      dates:"~643–641 BC", type:"king",    meaning:"Faithful / craftsman",  keyScripture:"2 Kings 21:19–26",  bio:"Son of Manasseh. Reigned only two years, did evil like his father, and was assassinated by his own servants." },
+  { id:"josiah",     name:"Josiah",    dates:"~641–609 BC", type:"king",    meaning:"The LORD supports",    keyScripture:"2 Kings 22–23",     bio:"One of the greatest reformers. Began to seek God at age 16, tore down all idols, and rediscovered the Book of the Law. He led the greatest Passover celebration in centuries." },
+  { id:"jeconiah",   name:"Jeconiah",  dates:"~598 BC",     type:"king",    meaning:"The LORD establishes", keyScripture:"Jeremiah 22:24–30", bio:"Also called Jehoiachin. Only 18 when he became king, he was taken captive to Babylon after three months. Jeremiah pronounced a curse on his line — which is why Jesus's legal line runs through Joseph (not Mary) for the throne rights, while avoiding the curse on natural descent." },
+  { id:"shealtiel_j",name:"Shealtiel", dates:"~594 BC",     type:"ancestor",meaning:"I have asked of God",   keyScripture:"Matthew 1:12",      bio:"Son of Jeconiah, in exile in Babylon. Both Matthew and Luke include him in their genealogies." },
+  { id:"zerubbabel_j",name:"Zerubbabel",dates:"~565 BC",   type:"ancestor",meaning:"Seed of Babylon",        keyScripture:"Ezra 2:2; Haggai 2",bio:"Led the first wave of Jewish exiles back from Babylon. He rebuilt the altar and foundations of the Second Temple. Both genealogical lines converge through him." },
+  { id:"abiud",      name:"Abiud",     dates:"~540 BC",     type:"ancestor",meaning:"Father of praise",       keyScripture:"Matthew 1:13",      bio:"Son of Zerubbabel in Matthew's legal lineage. Part of the post-exilic community." },
+  { id:"eliakim_j",  name:"Eliakim",   dates:"~515 BC",     type:"ancestor",meaning:"God raises up",          keyScripture:"Matthew 1:13",      bio:"Son of Abiud in the legal lineage through Joseph." },
+  { id:"azor",       name:"Azor",      dates:"~490 BC",     type:"ancestor",meaning:"Helper",                 keyScripture:"Matthew 1:13",      bio:"Son of Eliakim in Matthew's genealogy." },
+  { id:"zadok_j",    name:"Zadok",     dates:"~465 BC",     type:"ancestor",meaning:"Righteous",              keyScripture:"Matthew 1:14",      bio:"Son of Azor in Matthew's genealogy." },
+  { id:"achim",      name:"Achim",     dates:"~440 BC",     type:"ancestor",meaning:"My brother",             keyScripture:"Matthew 1:14",      bio:"Son of Zadok in Matthew's genealogy." },
+  { id:"eliud",      name:"Eliud",     dates:"~415 BC",     type:"ancestor",meaning:"God is my praise",       keyScripture:"Matthew 1:14",      bio:"Son of Achim in Matthew's genealogy." },
+  { id:"eleazar_j",  name:"Eleazar",   dates:"~390 BC",     type:"ancestor",meaning:"God is my helper",       keyScripture:"Matthew 1:15",      bio:"Son of Eliud in Matthew's genealogy." },
+  { id:"matthan",    name:"Matthan",   dates:"~365 BC",     type:"ancestor",meaning:"Gift of God",            keyScripture:"Matthew 1:15",      bio:"Son of Eleazar in Matthew's genealogy." },
+  { id:"jacob_j",    name:"Jacob",     dates:"~40 BC",      type:"ancestor",meaning:"Supplanter",             keyScripture:"Matthew 1:15–16",   bio:"Son of Matthan and father of Joseph the husband of Mary. Named the same as the patriarch." },
+  { id:"joseph",     name:"Joseph",    dates:"~20 BC–AD 30",type:"ancestor",meaning:"He will add",            keyScripture:"Matthew 1:16, 18–25",bio:"The legal father of Jesus, descended from the royal Davidic line through Solomon. He was a righteous man who obeyed God's commands through the angel's direction. He raised Jesus as his own son, giving Him legal rights to David's throne." },
+  { id:"jesus_j",    name:"Jesus",     dates:"~4 BC–AD 30", type:"jesus",   meaning:"The LORD saves",         keyScripture:"Matthew 1:21; Luke 2:11", bio:"Jesus of Nazareth, the Christ. Born of the Virgin Mary, legally descended from David through Joseph (giving Him throne rights), and biologically through Mary (giving Him physical descent from David's line of Nathan). He is fully God and fully man — the fulfillment of every prophecy, type, and covenant in the Bible." },
+];
+
+// Mary's biological line — David → Nathan → ... → Heli → Mary
+const MARY_LINE_POST_DAVID = [
+  { id:"nathan_s",   name:"Nathan",    dates:"~970 BC",    type:"ancestor",meaning:"He gave",               keyScripture:"2 Samuel 5:14; Luke 3:31", bio:"Son of David (and Bathsheba), different from the prophet Nathan. Mary's line descends through this royal but non-kingly branch of David's family." },
+  { id:"mattatha",   name:"Mattatha",  dates:"~940 BC",    type:"ancestor",meaning:"Gift of God",           keyScripture:"Luke 3:31",     bio:"Son of Nathan in Luke's genealogy of Mary's line." },
+  { id:"menan",      name:"Menan",     dates:"~915 BC",    type:"ancestor",meaning:"Comforter",             keyScripture:"Luke 3:31",     bio:"Son of Mattatha." },
+  { id:"melea",      name:"Melea",     dates:"~890 BC",    type:"ancestor",meaning:"Fullness",              keyScripture:"Luke 3:31",     bio:"Son of Menan." },
+  { id:"eliakim_m",  name:"Eliakim",   dates:"~865 BC",    type:"ancestor",meaning:"God raises up",         keyScripture:"Luke 3:30",     bio:"Son of Melea." },
+  { id:"jonam",      name:"Jonam",     dates:"~840 BC",    type:"ancestor",meaning:"The LORD is grace",     keyScripture:"Luke 3:30",     bio:"Son of Eliakim." },
+  { id:"joseph_m",   name:"Joseph",    dates:"~815 BC",    type:"ancestor",meaning:"He will add",           keyScripture:"Luke 3:30",     bio:"Son of Jonam." },
+  { id:"judah_m",    name:"Judah",     dates:"~790 BC",    type:"ancestor",meaning:"Praise",                keyScripture:"Luke 3:30",     bio:"Son of Joseph." },
+  { id:"simeon_m",   name:"Simeon",    dates:"~765 BC",    type:"ancestor",meaning:"Heard",                 keyScripture:"Luke 3:30",     bio:"Son of Judah." },
+  { id:"levi_m",     name:"Levi",      dates:"~740 BC",    type:"ancestor",meaning:"Joined / attached",     keyScripture:"Luke 3:29",     bio:"Son of Simeon." },
+  { id:"matthat_m",  name:"Matthat",   dates:"~715 BC",    type:"ancestor",meaning:"Gift",                  keyScripture:"Luke 3:29",     bio:"Son of Levi." },
+  { id:"jorim",      name:"Jorim",     dates:"~690 BC",    type:"ancestor",meaning:"The LORD exalts",       keyScripture:"Luke 3:29",     bio:"Son of Matthat." },
+  { id:"eliezer_m",  name:"Eliezer",   dates:"~665 BC",    type:"ancestor",meaning:"God is my help",        keyScripture:"Luke 3:29",     bio:"Son of Jorim." },
+  { id:"joshua_m",   name:"Joshua",    dates:"~640 BC",    type:"ancestor",meaning:"The LORD saves",        keyScripture:"Luke 3:29",     bio:"Son of Eliezer." },
+  { id:"er_m",       name:"Er",        dates:"~615 BC",    type:"ancestor",meaning:"Watcher",               keyScripture:"Luke 3:28",     bio:"Son of Joshua." },
+  { id:"elmadam",    name:"Elmadam",   dates:"~590 BC",    type:"ancestor",meaning:"God of measure",        keyScripture:"Luke 3:28",     bio:"Son of Er." },
+  { id:"cosam",      name:"Cosam",     dates:"~565 BC",    type:"ancestor",meaning:"Diviner",               keyScripture:"Luke 3:28",     bio:"Son of Elmadam." },
+  { id:"addi",       name:"Addi",      dates:"~540 BC",    type:"ancestor",meaning:"My witness",            keyScripture:"Luke 3:28",     bio:"Son of Cosam." },
+  { id:"melchi_m1",  name:"Melchi",    dates:"~515 BC",    type:"ancestor",meaning:"My king",               keyScripture:"Luke 3:28",     bio:"Son of Addi." },
+  { id:"neri",       name:"Neri",      dates:"~490 BC",    type:"ancestor",meaning:"My lamp",               keyScripture:"Luke 3:27",     bio:"Son of Melchi." },
+  { id:"shealtiel_m",name:"Shealtiel", dates:"~465 BC",    type:"ancestor",meaning:"I have asked of God",   keyScripture:"Luke 3:27",     bio:"Son of Neri. Both genealogies converge at Shealtiel and Zerubbabel — possibly because Shealtiel died without an heir and was succeeded through Jeconiah's line, or because of levirate marriage." },
+  { id:"zerubbabel_m",name:"Zerubbabel",dates:"~440 BC",  type:"ancestor",meaning:"Seed of Babylon",        keyScripture:"Luke 3:27",     bio:"The common ancestor in both genealogies. Led the first return from exile." },
+  { id:"rhesa",      name:"Rhesa",     dates:"~415 BC",    type:"ancestor",meaning:"Prince",                keyScripture:"Luke 3:27",     bio:"Son of Zerubbabel (Luke's line)." },
+  { id:"joanan",     name:"Joanan",    dates:"~390 BC",    type:"ancestor",meaning:"The LORD is gracious",  keyScripture:"Luke 3:27",     bio:"Son of Rhesa." },
+  { id:"joda",       name:"Joda",      dates:"~365 BC",    type:"ancestor",meaning:"Praised",               keyScripture:"Luke 3:26",     bio:"Son of Joanan." },
+  { id:"josech",     name:"Josech",    dates:"~340 BC",    type:"ancestor",meaning:"He will add",           keyScripture:"Luke 3:26",     bio:"Son of Joda." },
+  { id:"semein",     name:"Semein",    dates:"~315 BC",    type:"ancestor",meaning:"Hearing",               keyScripture:"Luke 3:26",     bio:"Son of Josech." },
+  { id:"mattathias_m1",name:"Mattathias",dates:"~290 BC", type:"ancestor",meaning:"Gift of God",            keyScripture:"Luke 3:26",     bio:"Son of Semein." },
+  { id:"maath",      name:"Maath",     dates:"~265 BC",    type:"ancestor",meaning:"Small",                 keyScripture:"Luke 3:26",     bio:"Son of Mattathias." },
+  { id:"naggai",     name:"Naggai",    dates:"~240 BC",    type:"ancestor",meaning:"Splendor",              keyScripture:"Luke 3:25",     bio:"Son of Maath." },
+  { id:"esli",       name:"Esli",      dates:"~215 BC",    type:"ancestor",meaning:"The LORD saves",        keyScripture:"Luke 3:25",     bio:"Son of Naggai." },
+  { id:"nahum_m",    name:"Nahum",     dates:"~190 BC",    type:"ancestor",meaning:"Comfort",               keyScripture:"Luke 3:25",     bio:"Son of Esli." },
+  { id:"amos_m",     name:"Amos",      dates:"~165 BC",    type:"ancestor",meaning:"Burden / burden-bearer",keyScripture:"Luke 3:25",     bio:"Son of Nahum." },
+  { id:"mattathias_m2",name:"Mattathias",dates:"~140 BC", type:"ancestor",meaning:"Gift of God",            keyScripture:"Luke 3:25",     bio:"Son of Amos." },
+  { id:"joseph_m2",  name:"Joseph",    dates:"~115 BC",    type:"ancestor",meaning:"He will add",           keyScripture:"Luke 3:24",     bio:"Son of Mattathias." },
+  { id:"jannai",     name:"Jannai",    dates:"~90 BC",     type:"ancestor",meaning:"The LORD answers",      keyScripture:"Luke 3:24",     bio:"Son of Joseph." },
+  { id:"melchi_m2",  name:"Melchi",    dates:"~65 BC",     type:"ancestor",meaning:"My king",               keyScripture:"Luke 3:24",     bio:"Son of Jannai." },
+  { id:"levi_m2",    name:"Levi",      dates:"~40 BC",     type:"ancestor",meaning:"Joined",                keyScripture:"Luke 3:24",     bio:"Son of Melchi." },
+  { id:"matthat_m2", name:"Matthat",   dates:"~20 BC",     type:"ancestor",meaning:"Gift",                  keyScripture:"Luke 3:24",     bio:"Son of Levi." },
+  { id:"heli",       name:"Heli",      dates:"~10 BC",     type:"ancestor",meaning:"My God",                keyScripture:"Luke 3:23",     bio:"Father of Mary (Luke's genealogy lists Joseph as 'son of Heli' — meaning son-in-law, as per Jewish convention)." },
+  { id:"mary",       name:"Mary",      dates:"~20 BC–AD 55",type:"woman",  meaning:"Beloved / bitterness",  keyScripture:"Luke 1:26–38",  bio:"A young Jewish woman from Nazareth, engaged to Joseph. The angel Gabriel appeared to her announcing she would conceive by the Holy Spirit. She responded with humble faith: 'I am the servant of the Lord; let it be to me according to your word' (Luke 1:38). She is the biological mother of Jesus." },
+  { id:"jesus_m",    name:"Jesus",     dates:"~4 BC–AD 30",type:"jesus",  meaning:"The LORD saves",         keyScripture:"Luke 1:31; John 3:16", bio:"Jesus of Nazareth, the Christ. Born of the Virgin Mary, biologically descended from David through Nathan, and legally descended through Joseph (the Solomon line). He is the culmination of every genealogical promise — the seed of the woman (Gen 3:15), the seed of Abraham (Gal 3:16), the son of David (Matthew 1:1)." },
+];
+
+const GENEALOGY_DATA = {
+  predavidAncestry: ANCESTRY_PRE_DAVID,
+  josephLine: JOSEPH_LINE_POST_DAVID,
+  maryLine: MARY_LINE_POST_DAVID,
+};
